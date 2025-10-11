@@ -1,0 +1,35 @@
+spring:
+  application:
+    name: travel-manager
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/travelmanager
+    username: traveluser
+    password: travelpass
+    driver-class-name: org.postgresql.Driver
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/travel-manager
+          jwk-set-uri: http://localhost:8080/realms/travel-manager/protocol/openid-connect/certs
+
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+
+logging:
+  level:
+    com.travelmanager: DEBUG
+    org.springframework.security: DEBUG
