@@ -20,6 +20,10 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            // CSRF protection is disabled because this is a stateless REST API using JWT tokens.
+            // CSRF protection is not needed for stateless APIs as there are no cookies/sessions to hijack.
+            // For production with OAuth2/JWT: the JWT token in the Authorization header provides
+            // sufficient protection against CSRF attacks as it cannot be automatically sent by the browser.
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
