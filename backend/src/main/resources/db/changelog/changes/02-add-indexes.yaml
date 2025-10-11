@@ -1,0 +1,52 @@
+databaseChangeLog:
+  - changeSet:
+      id: 2
+      author: system
+      comment: Add indexes for better query performance
+      changes:
+        # Index for travel group lookups
+        - createIndex:
+            indexName: idx_travels_travel_group_id
+            tableName: travels
+            columns:
+              - column:
+                  name: travel_group_id
+
+        # Index for traveler lookups by travel
+        - createIndex:
+            indexName: idx_travelers_travel_id
+            tableName: travelers
+            columns:
+              - column:
+                  name: travel_id
+
+        # Index for expense lookups by travel
+        - createIndex:
+            indexName: idx_expenses_travel_id
+            tableName: expenses
+            columns:
+              - column:
+                  name: travel_id
+
+        # Index for expense split lookups
+        - createIndex:
+            indexName: idx_expense_splits_expense_id
+            tableName: expense_splits
+            columns:
+              - column:
+                  name: expense_id
+
+        - createIndex:
+            indexName: idx_expense_splits_traveler_id
+            tableName: expense_splits
+            columns:
+              - column:
+                  name: traveler_id
+
+        # Index for email searches
+        - createIndex:
+            indexName: idx_travelers_email
+            tableName: travelers
+            columns:
+              - column:
+                  name: email
