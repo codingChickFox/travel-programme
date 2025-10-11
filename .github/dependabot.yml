@@ -1,0 +1,61 @@
+version: 2
+updates:
+  # Enable version updates for Maven (Backend)
+  - package-ecosystem: "maven"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "backend"
+    reviewers:
+      - "codingChickFox"
+    assignees:
+      - "codingChickFox"
+    commit-message:
+      prefix: "build(backend)"
+
+  # Enable version updates for npm (Frontend)
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "frontend"
+    reviewers:
+      - "codingChickFox"
+    assignees:
+      - "codingChickFox"
+    commit-message:
+      prefix: "build(frontend)"
+
+  # Enable version updates for Docker
+  - package-ecosystem: "docker"
+    directory: "/docker"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "docker"
+    reviewers:
+      - "codingChickFox"
+    assignees:
+      - "codingChickFox"
+    commit-message:
+      prefix: "build(docker)"
+
+  # Enable version updates for GitHub Actions (if any workflows are added)
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "build(actions)"

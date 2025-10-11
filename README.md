@@ -204,16 +204,65 @@ To create a new migration:
 ## Testing
 
 ### Backend Tests
+
+The backend implements a comprehensive test pyramid with unit, integration, and end-to-end tests.
+
+**Run all tests:**
 ```bash
 cd backend
-./mvnw test
+mvn test
 ```
 
+**Run specific test types:**
+```bash
+# Unit tests only
+mvn test -Dtest=*ServiceTest
+
+# Integration tests only
+mvn test -Dtest=*IntegrationTest
+
+# End-to-end tests only
+mvn test -Dtest=*E2ETest
+```
+
+**Test Coverage:**
+- **Unit Tests**: Service layer tests with mocked dependencies (JUnit + Mockito)
+- **Integration Tests**: Controller tests with MockMvc and H2 database
+- **E2E Tests**: Complete API workflow tests with REST Assured
+
+See [Backend Test Documentation](backend/TEST_DOCUMENTATION.md) for detailed information.
+
 ### Frontend Tests
+
+**Unit/Component Tests:**
 ```bash
 cd frontend
 npm test
 ```
+
+**Cypress E2E Tests:**
+
+Prerequisites: Backend API must be running on `http://localhost:8081/api` and frontend on `http://localhost:3000`.
+
+```bash
+# Interactive mode
+npm run cypress:open
+
+# Headless mode
+npm run test:e2e
+
+# With browser visible
+npm run test:e2e:headed
+```
+
+**Test Coverage:**
+- Home page functionality
+- Navigation and routing
+- Travel Groups CRUD operations
+- Travels management
+- API mocking and error handling
+
+See [Cypress Testing Documentation](frontend/CYPRESS_TESTING.md) for detailed information.
 
 ## Building for Production
 
@@ -239,6 +288,13 @@ Personal data is encrypted at rest using AES-256:
 - Email addresses, phone numbers, passport numbers, and ID card numbers are automatically encrypted before storage
 - Encryption key must be set via `ENCRYPTION_SECRET_KEY` environment variable in production
 - See [ENCRYPTION.md](ENCRYPTION.md) for detailed documentation
+
+### Dependency Updates
+Automated dependency updates are managed by Dependabot:
+- Weekly security and version updates for Maven dependencies (backend)
+- Weekly updates for npm packages (frontend)
+- Docker image updates
+- Configuration: [.github/dependabot.yml](.github/dependabot.yml)
 
 ### Development Mode
 The application is configured to allow all API requests without authentication for development purposes.
