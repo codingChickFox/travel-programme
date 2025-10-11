@@ -107,7 +107,7 @@ class TravelGroupE2ETest {
             .when()
                 .get("/travel-groups/" + createdId)
             .then()
-                .statusCode(500); // Service throws RuntimeException for not found
+                .statusCode(404); // Should return 404 Not Found for deleted resource
     }
 
     @Test
