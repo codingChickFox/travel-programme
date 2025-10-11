@@ -1,5 +1,6 @@
 package com.travelmanager.service;
 
+import com.travelmanager.config.TestSecurityConfig;
 import com.travelmanager.dto.TravelDTO;
 import com.travelmanager.dto.TravelGroupDTO;
 import com.travelmanager.dto.ExpenseDTO;
@@ -16,6 +17,7 @@ import com.travelmanager.repository.TravelerRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * Integration tests to verify soft delete behavior across all entities.
  */
 @SpringBootTest
+@Import({TestSecurityConfig.class, com.travelmanager.config.TestAuthorizationConfig.class})
 @TestPropertySource(properties = {
     "spring.datasource.url=jdbc:h2:mem:softdeletedb",
     "spring.datasource.driver-class-name=org.h2.Driver",
@@ -175,7 +178,7 @@ class SoftDeleteIntegrationTest {
         // Create a traveler
         TravelerDTO travelerDTO = new TravelerDTO(null, "John", "Doe", "john@example.com", 
                 "1234567890", LocalDate.of(1990, 1, 1), "ABC123", LocalDate.of(2030, 1, 1),
-                "ID123", LocalDate.of(2030, 1, 1), travel.getId());
+                "ID123", LocalDate.of(2030, 1, 1), travel.getId(), null);
         TravelerDTO created = travelerService.createTraveler(travelerDTO);
         Long travelerId = created.getId();
         

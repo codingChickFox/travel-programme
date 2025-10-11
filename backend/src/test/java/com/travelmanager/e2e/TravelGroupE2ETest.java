@@ -1,5 +1,6 @@
 package com.travelmanager.e2e;
 
+import com.travelmanager.config.TestSecurityConfig;
 import com.travelmanager.dto.TravelGroupDTO;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 import static io.restassured.RestAssured.given;
@@ -17,6 +19,7 @@ import static org.hamcrest.Matchers.*;
  * Tests the complete application stack from HTTP request to database and back.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Import({TestSecurityConfig.class, com.travelmanager.config.TestAuthorizationConfig.class})
 @TestPropertySource(properties = {
     "spring.datasource.url=jdbc:h2:mem:e2edb",
     "spring.datasource.driver-class-name=org.h2.Driver",
