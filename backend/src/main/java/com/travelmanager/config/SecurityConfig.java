@@ -23,8 +23,7 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(authz -> authz
-                .requestMatchers("/api/**").permitAll() // Temporarily allow all for development
-                .anyRequest().authenticated()
+                .anyRequest().permitAll() // Temporarily allow all for development
             );
             // For production, enable OAuth2 resource server:
             // .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}));

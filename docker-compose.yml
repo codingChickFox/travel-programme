@@ -1,17 +1,15 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:15-alpine
     container_name: travel-manager-postgres
     environment:
-      POSTGRES_DB: travelmanager
       POSTGRES_USER: traveluser
       POSTGRES_PASSWORD: travelpass
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
     networks:
       - travel-network
 
