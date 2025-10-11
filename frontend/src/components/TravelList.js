@@ -30,8 +30,11 @@ import {
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
+import LinkIcon from '@mui/icons-material/Link';
 import { getTravels, createTravel, updateTravel, deleteTravel, getTravelGroups } from '../services/api';
 import { formatDate } from '../utils/formatters';
+import { countries } from '../data/countries';
+import { Autocomplete, Link } from '@mui/material';
 
 function TravelList() {
   const [travels, setTravels] = useState([]);
@@ -43,6 +46,8 @@ function TravelList() {
   const [formData, setFormData] = useState({
     name: '',
     destination: '',
+    country: '',
+    city: '',
     startDate: '',
     endDate: '',
     description: '',
@@ -117,6 +122,8 @@ function TravelList() {
     setFormData({
       name: travel.name,
       destination: travel.destination || '',
+      country: travel.country || '',
+      city: travel.city || '',
       startDate: travel.startDate || '',
       endDate: travel.endDate || '',
       description: travel.description || '',
@@ -131,6 +138,8 @@ function TravelList() {
     setFormData({
       name: '',
       destination: '',
+      country: '',
+      city: '',
       startDate: '',
       endDate: '',
       description: '',
@@ -141,6 +150,56 @@ function TravelList() {
   const getGroupName = (groupId) => {
     const group = groups.find(g => g.id === groupId);
     return group ? group.name : 'N/A';
+  };
+
+  const getCountryFlag = (country) => {
+    if (!country) return '';
+    // Map of country names to country codes for flag emoji
+    const countryToCode = {
+      'Afghanistan': 'AF', 'Albania': 'AL', 'Algeria': 'DZ', 'Andorra': 'AD', 'Angola': 'AO',
+      'Argentina': 'AR', 'Armenia': 'AM', 'Australia': 'AU', 'Austria': 'AT', 'Azerbaijan': 'AZ',
+      'Bahamas': 'BS', 'Bahrain': 'BH', 'Bangladesh': 'BD', 'Barbados': 'BB', 'Belarus': 'BY',
+      'Belgium': 'BE', 'Belize': 'BZ', 'Benin': 'BJ', 'Bhutan': 'BT', 'Bolivia': 'BO',
+      'Bosnia and Herzegovina': 'BA', 'Botswana': 'BW', 'Brazil': 'BR', 'Brunei': 'BN', 'Bulgaria': 'BG',
+      'Burkina Faso': 'BF', 'Burundi': 'BI', 'Cambodia': 'KH', 'Cameroon': 'CM', 'Canada': 'CA',
+      'Central African Republic': 'CF', 'Chad': 'TD', 'Chile': 'CL', 'China': 'CN', 'Colombia': 'CO',
+      'Congo': 'CG', 'Costa Rica': 'CR', 'Croatia': 'HR', 'Cuba': 'CU', 'Cyprus': 'CY',
+      'Czech Republic': 'CZ', 'Denmark': 'DK', 'Dominican Republic': 'DO', 'Ecuador': 'EC', 'Egypt': 'EG',
+      'El Salvador': 'SV', 'Estonia': 'EE', 'Ethiopia': 'ET', 'Fiji': 'FJ', 'Finland': 'FI',
+      'France': 'FR', 'Gabon': 'GA', 'Gambia': 'GM', 'Georgia': 'GE', 'Germany': 'DE',
+      'Ghana': 'GH', 'Greece': 'GR', 'Guatemala': 'GT', 'Guinea': 'GN', 'Guyana': 'GY',
+      'Haiti': 'HT', 'Honduras': 'HN', 'Hungary': 'HU', 'Iceland': 'IS', 'India': 'IN',
+      'Indonesia': 'ID', 'Iran': 'IR', 'Iraq': 'IQ', 'Ireland': 'IE', 'Israel': 'IL',
+      'Italy': 'IT', 'Jamaica': 'JM', 'Japan': 'JP', 'Jordan': 'JO', 'Kazakhstan': 'KZ',
+      'Kenya': 'KE', 'Kosovo': 'XK', 'Kuwait': 'KW', 'Kyrgyzstan': 'KG', 'Laos': 'LA',
+      'Latvia': 'LV', 'Lebanon': 'LB', 'Lesotho': 'LS', 'Liberia': 'LR', 'Libya': 'LY',
+      'Liechtenstein': 'LI', 'Lithuania': 'LT', 'Luxembourg': 'LU', 'Madagascar': 'MG', 'Malawi': 'MW',
+      'Malaysia': 'MY', 'Maldives': 'MV', 'Mali': 'ML', 'Malta': 'MT', 'Mauritania': 'MR',
+      'Mauritius': 'MU', 'Mexico': 'MX', 'Moldova': 'MD', 'Monaco': 'MC', 'Mongolia': 'MN',
+      'Montenegro': 'ME', 'Morocco': 'MA', 'Mozambique': 'MZ', 'Myanmar': 'MM', 'Namibia': 'NA',
+      'Nepal': 'NP', 'Netherlands': 'NL', 'New Zealand': 'NZ', 'Nicaragua': 'NI', 'Niger': 'NE',
+      'Nigeria': 'NG', 'North Korea': 'KP', 'North Macedonia': 'MK', 'Norway': 'NO', 'Oman': 'OM',
+      'Pakistan': 'PK', 'Palestine': 'PS', 'Panama': 'PA', 'Papua New Guinea': 'PG', 'Paraguay': 'PY',
+      'Peru': 'PE', 'Philippines': 'PH', 'Poland': 'PL', 'Portugal': 'PT', 'Qatar': 'QA',
+      'Romania': 'RO', 'Russia': 'RU', 'Rwanda': 'RW', 'Saint Lucia': 'LC', 'Samoa': 'WS',
+      'San Marino': 'SM', 'Saudi Arabia': 'SA', 'Senegal': 'SN', 'Serbia': 'RS', 'Seychelles': 'SC',
+      'Sierra Leone': 'SL', 'Singapore': 'SG', 'Slovakia': 'SK', 'Slovenia': 'SI', 'Solomon Islands': 'SB',
+      'Somalia': 'SO', 'South Africa': 'ZA', 'South Korea': 'KR', 'South Sudan': 'SS', 'Spain': 'ES',
+      'Sri Lanka': 'LK', 'Sudan': 'SD', 'Suriname': 'SR', 'Sweden': 'SE', 'Switzerland': 'CH',
+      'Syria': 'SY', 'Taiwan': 'TW', 'Tajikistan': 'TJ', 'Tanzania': 'TZ', 'Thailand': 'TH',
+      'Togo': 'TG', 'Tonga': 'TO', 'Trinidad and Tobago': 'TT', 'Tunisia': 'TN', 'Turkey': 'TR',
+      'Turkmenistan': 'TM', 'Uganda': 'UG', 'Ukraine': 'UA', 'United Arab Emirates': 'AE',
+      'United Kingdom': 'GB', 'United States': 'US', 'Uruguay': 'UY', 'Uzbekistan': 'UZ',
+      'Vanuatu': 'VU', 'Vatican City': 'VA', 'Venezuela': 'VE', 'Vietnam': 'VN', 'Yemen': 'YE',
+      'Zambia': 'ZM', 'Zimbabwe': 'ZW'
+    };
+    
+    const code = countryToCode[country];
+    if (!code) return '';
+    
+    // Convert country code to flag emoji
+    const codePoints = code.toUpperCase().split('').map(char => 127397 + char.charCodeAt(0));
+    return String.fromCodePoint(...codePoints);
   };
 
   if (loading) {
@@ -188,9 +247,41 @@ function TravelList() {
                   <Typography variant="h6" gutterBottom>
                     {travel.name}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    <strong>Destination:</strong> {travel.destination || 'N/A'}
-                  </Typography>
+                  {travel.country && (
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Country:</strong> {getCountryFlag(travel.country)} {travel.country}
+                    </Typography>
+                  )}
+                  {travel.city && (
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>City:</strong> {travel.city}
+                      {travel.wikipediaLink && (
+                        <Link 
+                          href={travel.wikipediaLink} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          sx={{ ml: 1 }}
+                        >
+                          <LinkIcon fontSize="small" sx={{ verticalAlign: 'middle' }} />
+                        </Link>
+                      )}
+                    </Typography>
+                  )}
+                  {travel.currency && (
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Currency:</strong> {travel.currency}
+                    </Typography>
+                  )}
+                  {travel.officialLanguage && (
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Language:</strong> {travel.officialLanguage}
+                    </Typography>
+                  )}
+                  {travel.destination && (
+                    <Typography variant="body2" color="text.secondary">
+                      <strong>Destination:</strong> {travel.destination}
+                    </Typography>
+                  )}
                   <Typography variant="body2" color="text.secondary">
                     <strong>Dates:</strong> {formatDate(travel.startDate)} - {formatDate(travel.endDate)}
                   </Typography>
@@ -217,7 +308,8 @@ function TravelList() {
               <TableRow>
                 <TableCell>ID</TableCell>
                 <TableCell>Name</TableCell>
-                <TableCell>Destination</TableCell>
+                <TableCell>Country/City</TableCell>
+                <TableCell>Info</TableCell>
                 <TableCell>Start Date</TableCell>
                 <TableCell>End Date</TableCell>
                 <TableCell>Group</TableCell>
@@ -229,7 +321,33 @@ function TravelList() {
                 <TableRow key={travel.id} hover>
                   <TableCell>{travel.id}</TableCell>
                   <TableCell>{travel.name}</TableCell>
-                  <TableCell>{travel.destination || 'N/A'}</TableCell>
+                  <TableCell>
+                    {travel.country && (
+                      <Box>
+                        {getCountryFlag(travel.country)} {travel.country}
+                      </Box>
+                    )}
+                    {travel.city && (
+                      <Box display="flex" alignItems="center">
+                        {travel.city}
+                        {travel.wikipediaLink && (
+                          <Link 
+                            href={travel.wikipediaLink} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            sx={{ ml: 0.5 }}
+                          >
+                            <LinkIcon fontSize="small" />
+                          </Link>
+                        )}
+                      </Box>
+                    )}
+                    {!travel.country && !travel.city && (travel.destination || 'N/A')}
+                  </TableCell>
+                  <TableCell>
+                    {travel.currency && <Box>{travel.currency}</Box>}
+                    {travel.officialLanguage && <Box>{travel.officialLanguage}</Box>}
+                  </TableCell>
                   <TableCell>{formatDate(travel.startDate)}</TableCell>
                   <TableCell>{formatDate(travel.endDate)}</TableCell>
                   <TableCell>{getGroupName(travel.travelGroupId)}</TableCell>
@@ -264,13 +382,36 @@ function TravelList() {
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
             />
+            <Autocomplete
+              options={countries}
+              value={formData.country}
+              onChange={(e, newValue) => setFormData({ ...formData, country: newValue || '' })}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  margin="dense"
+                  label="Country"
+                  fullWidth
+                />
+              )}
+              freeSolo
+            />
             <TextField
               margin="dense"
-              label="Destination"
+              label="City"
+              type="text"
+              fullWidth
+              value={formData.city}
+              onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+            />
+            <TextField
+              margin="dense"
+              label="Destination (legacy)"
               type="text"
               fullWidth
               value={formData.destination}
               onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
+              helperText="Use Country and City fields above instead"
             />
             <TextField
               margin="dense"
