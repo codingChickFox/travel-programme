@@ -32,6 +32,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { getExpenses, createExpense, updateExpense, deleteExpense, getTravels } from '../services/api';
+import { formatCurrency, formatDate } from '../utils/formatters';
 
 function ExpenseList() {
   const [expenses, setExpenses] = useState([]);
@@ -143,13 +144,6 @@ function ExpenseList() {
     return travel ? travel.name : 'N/A';
   };
 
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD'
-    }).format(amount);
-  };
-
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
@@ -202,7 +196,7 @@ function ExpenseList() {
                     {formatCurrency(expense.amount)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    <strong>Date:</strong> {expense.expenseDate || 'N/A'}
+                    <strong>Date:</strong> {formatDate(expense.expenseDate)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     <strong>Travel:</strong> {getTravelName(expense.travelId)}
@@ -243,7 +237,7 @@ function ExpenseList() {
                   <TableCell>
                     <Chip label={expense.category} size="small" />
                   </TableCell>
-                  <TableCell>{expense.expenseDate || 'N/A'}</TableCell>
+                  <TableCell>{formatDate(expense.expenseDate)}</TableCell>
                   <TableCell>{getTravelName(expense.travelId)}</TableCell>
                   <TableCell align="right">
                     <IconButton size="small" color="primary" onClick={() => handleEdit(expense)}>

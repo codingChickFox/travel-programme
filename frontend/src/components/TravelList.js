@@ -31,6 +31,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { getTravels, createTravel, updateTravel, deleteTravel, getTravelGroups } from '../services/api';
+import { formatDate } from '../utils/formatters';
 
 function TravelList() {
   const [travels, setTravels] = useState([]);
@@ -191,7 +192,7 @@ function TravelList() {
                     <strong>Destination:</strong> {travel.destination || 'N/A'}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
-                    <strong>Dates:</strong> {travel.startDate} - {travel.endDate}
+                    <strong>Dates:</strong> {formatDate(travel.startDate)} - {formatDate(travel.endDate)}
                   </Typography>
                   <Typography variant="body2" color="text.secondary">
                     <strong>Group:</strong> {getGroupName(travel.travelGroupId)}
@@ -229,8 +230,8 @@ function TravelList() {
                   <TableCell>{travel.id}</TableCell>
                   <TableCell>{travel.name}</TableCell>
                   <TableCell>{travel.destination || 'N/A'}</TableCell>
-                  <TableCell>{travel.startDate || 'N/A'}</TableCell>
-                  <TableCell>{travel.endDate || 'N/A'}</TableCell>
+                  <TableCell>{formatDate(travel.startDate)}</TableCell>
+                  <TableCell>{formatDate(travel.endDate)}</TableCell>
                   <TableCell>{getGroupName(travel.travelGroupId)}</TableCell>
                   <TableCell align="right">
                     <IconButton size="small" color="primary" onClick={() => handleEdit(travel)}>
