@@ -45,11 +45,16 @@ A comprehensive travel management application built with Java Spring Boot and Re
 Start PostgreSQL and Keycloak using Docker Compose:
 
 ```bash
+docker compose up -d
+```
+
+Or if using older Docker Compose v1:
+```bash
 docker-compose up -d
 ```
 
 This will start:
-- PostgreSQL on port 5432
+- PostgreSQL on port 5432 (with databases: `travelmanager` and `keycloak`)
 - Keycloak on port 8080
 
 ### 2. Configure Keycloak (Optional)
