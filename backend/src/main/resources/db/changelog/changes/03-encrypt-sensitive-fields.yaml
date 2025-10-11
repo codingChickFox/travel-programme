@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 3
+      author: system
+      comment: Increase column sizes for encrypted sensitive data
+      changes:
+        # Encrypted data is stored as base64 strings which are longer than plain text
+        # Increase column sizes to accommodate encrypted values
+        
+        - modifyDataType:
+            tableName: travelers
+            columnName: email
+            newDataType: varchar(512)
+        
+        - modifyDataType:
+            tableName: travelers
+            columnName: phone
+            newDataType: varchar(512)
+        
+        - modifyDataType:
+            tableName: travelers
+            columnName: passport_number
+            newDataType: varchar(512)
+        
+        - modifyDataType:
+            tableName: travelers
+            columnName: id_card_number
+            newDataType: varchar(512)

@@ -1,5 +1,6 @@
 package com.travelmanager.entity;
 
+import com.travelmanager.converter.EncryptedStringConverter;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -26,20 +27,24 @@ public class Traveler {
     private String lastName;
     
     @Column(nullable = false)
+    @Convert(converter = EncryptedStringConverter.class)
     private String email;
     
+    @Convert(converter = EncryptedStringConverter.class)
     private String phone;
     
     @Column(name = "date_of_birth")
     private LocalDate dateOfBirth;
     
     @Column(name = "passport_number")
+    @Convert(converter = EncryptedStringConverter.class)
     private String passportNumber;
     
     @Column(name = "passport_expiry")
     private LocalDate passportExpiry;
     
     @Column(name = "id_card_number")
+    @Convert(converter = EncryptedStringConverter.class)
     private String idCardNumber;
     
     @Column(name = "id_card_expiry")

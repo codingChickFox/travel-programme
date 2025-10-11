@@ -4,6 +4,44 @@ This document outlines the security architecture and considerations for the Trav
 
 ## Security Architecture
 
+### Personal Data Encryption (At Rest)
+
+**Status**: ✅ Implemented
+
+The application encrypts sensitive personal data before storing it in the database:
+
+#### Encrypted Fields
+- Email addresses
+- Phone numbers
+- Passport numbers
+- ID card numbers
+
+#### Implementation Details
+- **Algorithm**: AES-256 with HMAC-SHA512 (PBEWithHMACSHA512AndAES_256)
+- **Library**: Jasypt (Java Simplified Encryption)
+- **Method**: JPA AttributeConverters for transparent encryption/decryption
+- **Key Storage**: Environment variable (`ENCRYPTION_SECRET_KEY`)
+- **Salt/IV**: Random salt and IV for each encryption (prevents pattern detection)
+
+#### How It Works
+1. When data is saved to the database, JPA AttributeConverter encrypts it automatically
+2. Encrypted data is stored as base64 strings in the database
+3. When data is retrieved, AttributeConverter decrypts it transparently
+4. Application and frontend receive decrypted data (protected by HTTPS in production)
+
+#### Key Management
+- Encryption key stored in environment variable (not in code)
+- Key must be backed up securely - lost key means unrecoverable data
+- Use a secrets management service in production (AWS Secrets Manager, Azure Key Vault)
+- Rotate key according to your security policy (requires re-encryption of all data)
+
+#### Migration from Unencrypted Data
+If you have existing unencrypted data:
+1. Apply database migration to increase column sizes (already included)
+2. Existing plain text data will fail decryption on first access
+3. Implement a data migration strategy to re-encrypt existing records
+4. Consider running a one-time script to encrypt all existing data
+
 ### Current Configuration (Development Mode)
 
 The application is configured for **development use** with the following security settings:
@@ -68,6 +106,7 @@ See [KEYCLOAK_SETUP.md](KEYCLOAK_SETUP.md) for detailed instructions.
 - [ ] Restrict database access to application servers only
 - [ ] Regular backups with encryption
 - [ ] Use environment variables for credentials (never hardcode)
+- [ ] Set encryption key for personal data encryption
 
 Update `application.yml`:
 ```yaml
@@ -76,7 +115,15 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+
+encryption:
+  secret:
+    key: ${ENCRYPTION_SECRET_KEY}
 ```
+
+**Important**: The `ENCRYPTION_SECRET_KEY` environment variable must be set to a strong, random key. 
+Once set, do not change this key as existing encrypted data will become unreadable. 
+Use a key management service (AWS KMS, Azure Key Vault) for production.
 
 ### 4. API Security
 
@@ -155,8 +202,14 @@ Never commit secrets to version control:
 - **Status**: Currently disabled in development
 - **Action Required**: Enable OAuth2/Keycloak for production
 
-### ⚠️ Sensitive Data Exposure
-- **Status**: Passwords transmitted over HTTP in development
+### ✅ Sensitive Data Exposure - Personal Data Encryption
+- **Protection**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256
+- **Implementation**: JPA AttributeConverters with Jasypt encryption library
+- **Status**: Protected - data encrypted before storage in database
+- **Note**: Encryption key must be set via environment variable in production
+
+### ⚠️ Sensitive Data Exposure - Transport Security
+- **Status**: Data transmitted over HTTP in development
 - **Action Required**: Enable HTTPS for production
 
 ### ✅ Security Misconfiguration
