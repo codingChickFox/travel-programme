@@ -1,0 +1,43 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: travel-manager-postgres
+    environment:
+      POSTGRES_USER: traveluser
+      POSTGRES_PASSWORD: travelpass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql
+    networks:
+      - travel-network
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:22.0.5
+    container_name: travel-manager-keycloak
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: traveluser
+      KC_DB_PASSWORD: travelpass
+      KC_HOSTNAME_STRICT: false
+      KC_HTTP_ENABLED: true
+      KC_HEALTH_ENABLED: true
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+    command:
+      - start-dev
+    networks:
+      - travel-network
+
+volumes:
+  postgres_data:
+
+networks:
+  travel-network:
+    driver: bridge
