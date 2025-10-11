@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 4
+      author: system
+      changes:
+        # Add country, city, wikipedia_link, currency, and official_language fields to travels table
+        - addColumn:
+            tableName: travels
+            columns:
+              - column:
+                  name: country
+                  type: varchar(255)
+              - column:
+                  name: city
+                  type: varchar(255)
+              - column:
+                  name: wikipedia_link
+                  type: varchar(500)
+              - column:
+                  name: currency
+                  type: varchar(100)
+              - column:
+                  name: official_language
+                  type: varchar(255)

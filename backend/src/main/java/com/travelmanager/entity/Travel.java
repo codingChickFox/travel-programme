@@ -26,6 +26,18 @@ public class Travel {
     
     private String destination;
     
+    private String country;
+    
+    private String city;
+    
+    @Column(name = "wikipedia_link")
+    private String wikipediaLink;
+    
+    private String currency;
+    
+    @Column(name = "official_language")
+    private String officialLanguage;
+    
     @Column(name = "start_date")
     private LocalDate startDate;
     

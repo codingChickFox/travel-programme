@@ -13,6 +13,11 @@ public class TravelDTO {
     private Long id;
     private String name;
     private String destination;
+    private String country;
+    private String city;
+    private String wikipediaLink;
+    private String currency;
+    private String officialLanguage;
     private LocalDate startDate;
     private LocalDate endDate;
     private String description;
