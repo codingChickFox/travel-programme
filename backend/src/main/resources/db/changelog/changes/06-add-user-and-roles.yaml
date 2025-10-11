@@ -1,0 +1,86 @@
+databaseChangeLog:
+  - changeSet:
+      id: 06-create-users-table
+      author: copilot
+      changes:
+        - createTable:
+            tableName: users
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: keycloak_id
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+  - changeSet:
+      id: 06-add-user-id-to-travelers
+      author: copilot
+      changes:
+        - addColumn:
+            tableName: travelers
+            columns:
+              - column:
+                  name: user_id
+                  type: bigint
+        - addForeignKeyConstraint:
+            baseTableName: travelers
+            baseColumnNames: user_id
+            constraintName: fk_travelers_user_id
+            referencedTableName: users
+            referencedColumnNames: id
+
+  - changeSet:
+      id: 06-add-indexes-for-users
+      author: copilot
+      changes:
+        - createIndex:
+            tableName: users
+            indexName: idx_users_keycloak_id
+            columns:
+              - column:
+                  name: keycloak_id
+        - createIndex:
+            tableName: users
+            indexName: idx_users_email
+            columns:
+              - column:
+                  name: email
+        - createIndex:
+            tableName: travelers
+            indexName: idx_travelers_user_id
+            columns:
+              - column:
+                  name: user_id

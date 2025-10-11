@@ -100,7 +100,8 @@ public class TravelerService {
                 traveler.getPassportExpiry(),
                 traveler.getIdCardNumber(),
                 traveler.getIdCardExpiry(),
-                traveler.getTravel().getId()
+                traveler.getTravel().getId(),
+                traveler.getUser() != null ? traveler.getUser().getId() : null
         );
     }
 }
