@@ -9,6 +9,7 @@ A comprehensive travel management application built with Java Spring Boot and Re
 - **Travelers**: Track personal information including email, phone, date of birth, passport, and ID card details
 - **Expenses**: Manage travel expenses by category (flight, hotel, car rental, food, etc.) and split costs among travelers
 - **Authentication**: Keycloak integration ready with Google authentication support (configurable)
+- **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [ENCRYPTION.md](ENCRYPTION.md))
 
 ## Technology Stack
 
@@ -233,6 +234,12 @@ The production build will be in the `frontend/build` directory.
 
 ## Security
 
+### Data Encryption
+Personal data is encrypted at rest using AES-256:
+- Email addresses, phone numbers, passport numbers, and ID card numbers are automatically encrypted before storage
+- Encryption key must be set via `ENCRYPTION_SECRET_KEY` environment variable in production
+- See [ENCRYPTION.md](ENCRYPTION.md) for detailed documentation
+
 ### Development Mode
 The application is configured to allow all API requests without authentication for development purposes.
 
@@ -243,6 +250,7 @@ To enable OAuth2 authentication:
 2. Update `application.yml` with correct OAuth2 settings
 3. Uncomment OAuth2 resource server configuration in `SecurityConfig.java`
 4. Implement authentication in the React frontend
+5. Set `ENCRYPTION_SECRET_KEY` environment variable for data encryption
 
 ## License
 

@@ -37,3 +37,10 @@ logging:
   level:
     com.travelmanager: DEBUG
     org.springframework.security: DEBUG
+
+# Encryption configuration
+# IMPORTANT: In production, set encryption.secret.key via environment variable
+# Example: export ENCRYPTION_SECRET_KEY=your-very-secure-random-key-here
+encryption:
+  secret:
+    key: ${ENCRYPTION_SECRET_KEY:defaultSecretKeyChangeInProduction}
