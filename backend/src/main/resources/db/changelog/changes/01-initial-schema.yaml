@@ -141,7 +141,7 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: amount
-                  type: decimal(38,2)
+                  type: decimal(15,2)
                   constraints:
                     nullable: false
               - column:
