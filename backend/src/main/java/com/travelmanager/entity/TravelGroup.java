@@ -31,6 +31,12 @@ public class TravelGroup {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
     
+    @Column(nullable = false)
+    private Boolean deleted = false;
+    
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+    
     @OneToMany(mappedBy = "travelGroup", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Travel> travels = new ArrayList<>();
     

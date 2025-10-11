@@ -1,0 +1,106 @@
+databaseChangeLog:
+  - changeSet:
+      id: 5
+      author: system
+      changes:
+        # Add deleted columns to travel_groups table
+        - addColumn:
+            tableName: travel_groups
+            columns:
+              - column:
+                  name: deleted
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_at
+                  type: timestamp
+
+        # Add deleted columns to travels table
+        - addColumn:
+            tableName: travels
+            columns:
+              - column:
+                  name: deleted
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_at
+                  type: timestamp
+
+        # Add deleted columns to travelers table
+        - addColumn:
+            tableName: travelers
+            columns:
+              - column:
+                  name: deleted
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_at
+                  type: timestamp
+
+        # Add deleted columns to expenses table
+        - addColumn:
+            tableName: expenses
+            columns:
+              - column:
+                  name: deleted
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_at
+                  type: timestamp
+
+        # Add deleted columns to expense_splits table
+        - addColumn:
+            tableName: expense_splits
+            columns:
+              - column:
+                  name: deleted
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: deleted_at
+                  type: timestamp
+
+      rollback:
+        - dropColumn:
+            tableName: travel_groups
+            columnName: deleted
+        - dropColumn:
+            tableName: travel_groups
+            columnName: deleted_at
+        - dropColumn:
+            tableName: travels
+            columnName: deleted
+        - dropColumn:
+            tableName: travels
+            columnName: deleted_at
+        - dropColumn:
+            tableName: travelers
+            columnName: deleted
+        - dropColumn:
+            tableName: travelers
+            columnName: deleted_at
+        - dropColumn:
+            tableName: expenses
+            columnName: deleted
+        - dropColumn:
+            tableName: expenses
+            columnName: deleted_at
+        - dropColumn:
+            tableName: expense_splits
+            columnName: deleted
+        - dropColumn:
+            tableName: expense_splits
+            columnName: deleted_at

@@ -2,6 +2,7 @@ package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelGroupDTO;
 import com.travelmanager.entity.TravelGroup;
+import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelGroupRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,7 +28,7 @@ public class TravelGroupService {
     public TravelGroupDTO getTravelGroupById(Long id) {
         return travelGroupRepository.findById(id)
                 .map(this::convertToDTO)
-                .orElseThrow(() -> new RuntimeException("Travel group not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
     }
     
     @Transactional
@@ -41,7 +42,7 @@ public class TravelGroupService {
     @Transactional
     public TravelGroupDTO updateTravelGroup(Long id, TravelGroupDTO dto) {
         TravelGroup travelGroup = travelGroupRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Travel group not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
         travelGroup.setName(dto.getName());
         travelGroup.setDescription(dto.getDescription());
         return convertToDTO(travelGroupRepository.save(travelGroup));
@@ -49,7 +50,11 @@ public class TravelGroupService {
     
     @Transactional
     public void deleteTravelGroup(Long id) {
-        travelGroupRepository.deleteById(id);
+        TravelGroup travelGroup = travelGroupRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
+        travelGroup.setDeleted(true);
+        travelGroup.setDeletedAt(java.time.LocalDateTime.now());
+        travelGroupRepository.save(travelGroup);
     }
     
     private TravelGroupDTO convertToDTO(TravelGroup travelGroup) {

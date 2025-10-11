@@ -33,6 +33,12 @@ public class ExpenseSplit {
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
+    @Column(nullable = false)
+    private Boolean deleted = false;
+    
+    @Column(name = "deleted_at")
+    private LocalDateTime deletedAt;
+    
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

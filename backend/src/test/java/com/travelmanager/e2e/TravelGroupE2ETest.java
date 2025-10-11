@@ -157,7 +157,7 @@ class TravelGroupE2ETest {
             .when()
                 .get("/travel-groups/99999")
             .then()
-                .statusCode(500); // Service throws RuntimeException for not found
+                .statusCode(404); // Service throws ResourceNotFoundException for not found
     }
 
     @Test

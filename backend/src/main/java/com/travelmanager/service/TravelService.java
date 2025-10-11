@@ -3,6 +3,7 @@ package com.travelmanager.service;
 import com.travelmanager.dto.TravelDTO;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.TravelGroup;
+import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelGroupRepository;
 import com.travelmanager.repository.TravelRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +33,7 @@ public class TravelService {
     public TravelDTO getTravelById(Long id) {
         return travelRepository.findById(id)
                 .map(this::convertToDTO)
-                .orElseThrow(() -> new RuntimeException("Travel not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
     }
     
     @Transactional(readOnly = true)
@@ -70,7 +71,7 @@ public class TravelService {
         
         if (dto.getTravelGroupId() != null) {
             TravelGroup travelGroup = travelGroupRepository.findById(dto.getTravelGroupId())
-                    .orElseThrow(() -> new RuntimeException("Travel group not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
             travel.setTravelGroup(travelGroup);
         }
         
@@ -80,7 +81,7 @@ public class TravelService {
     @Transactional
     public TravelDTO updateTravel(Long id, TravelDTO dto) {
         Travel travel = travelRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Travel not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         
         travel.setName(dto.getName());
         travel.setDestination(dto.getDestination());
@@ -112,7 +113,7 @@ public class TravelService {
         
         if (dto.getTravelGroupId() != null) {
             TravelGroup travelGroup = travelGroupRepository.findById(dto.getTravelGroupId())
-                    .orElseThrow(() -> new RuntimeException("Travel group not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
             travel.setTravelGroup(travelGroup);
         }
         
@@ -121,7 +122,11 @@ public class TravelService {
     
     @Transactional
     public void deleteTravel(Long id) {
-        travelRepository.deleteById(id);
+        Travel travel = travelRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
+        travel.setDeleted(true);
+        travel.setDeletedAt(java.time.LocalDateTime.now());
+        travelRepository.save(travel);
     }
     
     private TravelDTO convertToDTO(Travel travel) {

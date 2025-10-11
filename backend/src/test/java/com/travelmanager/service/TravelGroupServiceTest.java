@@ -2,6 +2,7 @@ package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelGroupDTO;
 import com.travelmanager.entity.TravelGroup;
+import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelGroupRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,7 +88,7 @@ class TravelGroupServiceTest {
         when(travelGroupRepository.findById(99L)).thenReturn(Optional.empty());
 
         // When & Then
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(ResourceNotFoundException.class, () -> {
             travelGroupService.getTravelGroupById(99L);
         });
         verify(travelGroupRepository, times(1)).findById(99L);
@@ -145,7 +146,7 @@ class TravelGroupServiceTest {
         when(travelGroupRepository.findById(99L)).thenReturn(Optional.empty());
 
         // When & Then
-        assertThrows(RuntimeException.class, () -> {
+        assertThrows(ResourceNotFoundException.class, () -> {
             travelGroupService.updateTravelGroup(99L, updateDTO);
         });
         verify(travelGroupRepository, times(1)).findById(99L);
@@ -156,12 +157,14 @@ class TravelGroupServiceTest {
     void deleteTravelGroup_ShouldCallDeleteById() {
         // Given
         Long groupId = 1L;
-        doNothing().when(travelGroupRepository).deleteById(groupId);
+        when(travelGroupRepository.findById(groupId)).thenReturn(Optional.of(testGroup));
+        when(travelGroupRepository.save(any(TravelGroup.class))).thenReturn(testGroup);
 
         // When
         travelGroupService.deleteTravelGroup(groupId);
 
         // Then
-        verify(travelGroupRepository, times(1)).deleteById(groupId);
+        verify(travelGroupRepository, times(1)).findById(groupId);
+        verify(travelGroupRepository, times(1)).save(any(TravelGroup.class));
     }
 }
