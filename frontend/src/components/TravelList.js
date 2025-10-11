@@ -1,4 +1,34 @@
 import React, { useState, useEffect } from 'react';
+import {
+  Typography,
+  Button,
+  Box,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  IconButton,
+  Alert,
+  CircularProgress,
+  useMediaQuery,
+  useTheme,
+  Card,
+  CardContent,
+  CardActions,
+  Grid,
+  MenuItem,
+} from '@mui/material';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
 import { getTravels, createTravel, updateTravel, deleteTravel, getTravelGroups } from '../services/api';
 
 function TravelList() {
@@ -16,6 +46,9 @@ function TravelList() {
     description: '',
     travelGroupId: ''
   });
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     fetchTravels();
@@ -108,135 +141,188 @@ function TravelList() {
     return group ? group.name : 'N/A';
   };
 
-  if (loading) return <div className="loading">Loading...</div>;
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
-    <div className="container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Travels</h1>
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-          Add Travel
-        </button>
-      </div>
+    <Box>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h4" component="h1">
+          Travels
+        </Typography>
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<AddIcon />}
+          onClick={() => setShowModal(true)}
+        >
+          {isMobile ? 'Add' : 'Add Travel'}
+        </Button>
+      </Box>
 
-      {error && <div className="error">{error}</div>}
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
+          {error}
+        </Alert>
+      )}
 
       {travels.length === 0 ? (
-        <div className="empty-state">
-          <p>No travels yet. Create your first travel!</p>
-        </div>
+        <Paper elevation={2} sx={{ p: 4, textAlign: 'center' }}>
+          <Typography variant="body1" color="text.secondary">
+            No travels yet. Create your first travel!
+          </Typography>
+        </Paper>
+      ) : isMobile ? (
+        <Grid container spacing={2}>
+          {travels.map((travel) => (
+            <Grid item xs={12} key={travel.id}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    {travel.name}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Destination:</strong> {travel.destination || 'N/A'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Dates:</strong> {travel.startDate} - {travel.endDate}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Group:</strong> {getGroupName(travel.travelGroupId)}
+                  </Typography>
+                </CardContent>
+                <CardActions>
+                  <IconButton size="small" color="primary" onClick={() => handleEdit(travel)}>
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton size="small" color="error" onClick={() => handleDelete(travel.id)}>
+                    <DeleteIcon />
+                  </IconButton>
+                </CardActions>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
       ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Destination</th>
-              <th>Start Date</th>
-              <th>End Date</th>
-              <th>Group</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {travels.map((travel) => (
-              <tr key={travel.id}>
-                <td>{travel.id}</td>
-                <td>{travel.name}</td>
-                <td>{travel.destination}</td>
-                <td>{travel.startDate}</td>
-                <td>{travel.endDate}</td>
-                <td>{getGroupName(travel.travelGroupId)}</td>
-                <td className="actions">
-                  <button className="btn btn-secondary" onClick={() => handleEdit(travel)}>
-                    Edit
-                  </button>
-                  <button className="btn btn-danger" onClick={() => handleDelete(travel.id)}>
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>ID</TableCell>
+                <TableCell>Name</TableCell>
+                <TableCell>Destination</TableCell>
+                <TableCell>Start Date</TableCell>
+                <TableCell>End Date</TableCell>
+                <TableCell>Group</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {travels.map((travel) => (
+                <TableRow key={travel.id} hover>
+                  <TableCell>{travel.id}</TableCell>
+                  <TableCell>{travel.name}</TableCell>
+                  <TableCell>{travel.destination || 'N/A'}</TableCell>
+                  <TableCell>{travel.startDate || 'N/A'}</TableCell>
+                  <TableCell>{travel.endDate || 'N/A'}</TableCell>
+                  <TableCell>{getGroupName(travel.travelGroupId)}</TableCell>
+                  <TableCell align="right">
+                    <IconButton size="small" color="primary" onClick={() => handleEdit(travel)}>
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton size="small" color="error" onClick={() => handleDelete(travel.id)}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
       )}
 
-      {showModal && (
-        <div className="modal-overlay" onClick={handleCloseModal}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{editingTravel ? 'Edit Travel' : 'Add Travel'}</h2>
-              <button className="btn btn-secondary" onClick={handleCloseModal}>×</button>
-            </div>
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label>Name *</label>
-                <input
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  required
-                />
-              </div>
-              <div className="form-group">
-                <label>Destination</label>
-                <input
-                  type="text"
-                  value={formData.destination}
-                  onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-                />
-              </div>
-              <div className="form-group">
-                <label>Start Date</label>
-                <input
-                  type="date"
-                  value={formData.startDate}
-                  onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
-                />
-              </div>
-              <div className="form-group">
-                <label>End Date</label>
-                <input
-                  type="date"
-                  value={formData.endDate}
-                  onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-                />
-              </div>
-              <div className="form-group">
-                <label>Travel Group</label>
-                <select
-                  value={formData.travelGroupId}
-                  onChange={(e) => setFormData({ ...formData, travelGroupId: e.target.value })}
-                >
-                  <option value="">Select a group (optional)</option>
-                  {groups.map((group) => (
-                    <option key={group.id} value={group.id}>
-                      {group.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="form-group">
-                <label>Description</label>
-                <textarea
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  rows="3"
-                />
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={handleCloseModal}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  {editingTravel ? 'Update' : 'Create'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
+      <Dialog open={showModal} onClose={handleCloseModal} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          {editingTravel ? 'Edit Travel' : 'Add Travel'}
+        </DialogTitle>
+        <form onSubmit={handleSubmit}>
+          <DialogContent>
+            <TextField
+              autoFocus
+              margin="dense"
+              label="Name"
+              type="text"
+              fullWidth
+              required
+              value={formData.name}
+              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+            />
+            <TextField
+              margin="dense"
+              label="Destination"
+              type="text"
+              fullWidth
+              value={formData.destination}
+              onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
+            />
+            <TextField
+              margin="dense"
+              label="Start Date"
+              type="date"
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+              value={formData.startDate}
+              onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+            />
+            <TextField
+              margin="dense"
+              label="End Date"
+              type="date"
+              fullWidth
+              InputLabelProps={{ shrink: true }}
+              value={formData.endDate}
+              onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
+            />
+            <TextField
+              margin="dense"
+              label="Travel Group"
+              select
+              fullWidth
+              value={formData.travelGroupId}
+              onChange={(e) => setFormData({ ...formData, travelGroupId: e.target.value })}
+            >
+              <MenuItem value="">Select a group (optional)</MenuItem>
+              {groups.map((group) => (
+                <MenuItem key={group.id} value={group.id}>
+                  {group.name}
+                </MenuItem>
+              ))}
+            </TextField>
+            <TextField
+              margin="dense"
+              label="Description"
+              type="text"
+              fullWidth
+              multiline
+              rows={3}
+              value={formData.description}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+            />
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseModal}>Cancel</Button>
+            <Button type="submit" variant="contained" color="primary">
+              {editingTravel ? 'Update' : 'Create'}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </Box>
   );
 }
 
