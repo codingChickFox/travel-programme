@@ -1,4 +1,35 @@
 import React, { useState, useEffect } from 'react';
+import {
+  Typography,
+  Button,
+  Box,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  IconButton,
+  Alert,
+  CircularProgress,
+  useMediaQuery,
+  useTheme,
+  Card,
+  CardContent,
+  CardActions,
+  MenuItem,
+  Grid,
+} from '@mui/material';
+
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import AddIcon from '@mui/icons-material/Add';
 import { getTravelers, createTraveler, updateTraveler, deleteTraveler, getTravels } from '../services/api';
 
 function TravelerList() {
@@ -20,6 +51,9 @@ function TravelerList() {
     idCardExpiry: '',
     travelId: ''
   });
+
+  const theme = useTheme();
+  const isMobile = useMediaQuery(theme.breakpoints.down('sm'));
 
   useEffect(() => {
     fetchTravelers();
@@ -120,168 +154,242 @@ function TravelerList() {
     return travel ? travel.name : 'N/A';
   };
 
-  if (loading) return <div className="loading">Loading...</div>;
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">
+        <CircularProgress />
+      </Box>
+    );
+  }
 
   return (
-    <div className="container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h1>Travelers</h1>
-        <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-          Add Traveler
-        </button>
-      </div>
+    <Box>
+      <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+        <Typography variant="h4" component="h1">
+          Travelers
+        </Typography>
+        <Button
+          variant="contained"
+          color="primary"
+          startIcon={<AddIcon />}
+          onClick={() => setShowModal(true)}
+        >
+          {isMobile ? 'Add' : 'Add Traveler'}
+        </Button>
+      </Box>
 
-      {error && <div className="error">{error}</div>}
-
-      {travelers.length === 0 ? (
-        <div className="empty-state">
-          <p>No travelers yet. Add your first traveler!</p>
-        </div>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Phone</th>
-              <th>Travel</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {travelers.map((traveler) => (
-              <tr key={traveler.id}>
-                <td>{traveler.id}</td>
-                <td>{traveler.firstName} {traveler.lastName}</td>
-                <td>{traveler.email}</td>
-                <td>{traveler.phone || 'N/A'}</td>
-                <td>{getTravelName(traveler.travelId)}</td>
-                <td className="actions">
-                  <button className="btn btn-secondary" onClick={() => handleEdit(traveler)}>
-                    Edit
-                  </button>
-                  <button className="btn btn-danger" onClick={() => handleDelete(traveler.id)}>
-                    Delete
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }} onClose={() => setError(null)}>
+          {error}
+        </Alert>
       )}
 
-      {showModal && (
-        <div className="modal-overlay" onClick={handleCloseModal}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <h2>{editingTraveler ? 'Edit Traveler' : 'Add Traveler'}</h2>
-              <button className="btn btn-secondary" onClick={handleCloseModal}>×</button>
-            </div>
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label>First Name *</label>
-                <input
+      {travelers.length === 0 ? (
+        <Paper elevation={2} sx={{ p: 4, textAlign: 'center' }}>
+          <Typography variant="body1" color="text.secondary">
+            No travelers yet. Add your first traveler!
+          </Typography>
+        </Paper>
+      ) : isMobile ? (
+        <Grid container spacing={2}>
+          {travelers.map((traveler) => (
+            <Grid item xs={12} key={traveler.id}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    {traveler.firstName} {traveler.lastName}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Email:</strong> {traveler.email}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Phone:</strong> {traveler.phone || 'N/A'}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    <strong>Travel:</strong> {getTravelName(traveler.travelId)}
+                  </Typography>
+                </CardContent>
+                <CardActions>
+                  <IconButton size="small" color="primary" onClick={() => handleEdit(traveler)}>
+                    <EditIcon />
+                  </IconButton>
+                  <IconButton size="small" color="error" onClick={() => handleDelete(traveler.id)}>
+                    <DeleteIcon />
+                  </IconButton>
+                </CardActions>
+              </Card>
+            </Grid>
+          ))}
+        </Grid>
+      ) : (
+        <TableContainer component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell>ID</TableCell>
+                <TableCell>Name</TableCell>
+                <TableCell>Email</TableCell>
+                <TableCell>Phone</TableCell>
+                <TableCell>Travel</TableCell>
+                <TableCell align="right">Actions</TableCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {travelers.map((traveler) => (
+                <TableRow key={traveler.id} hover>
+                  <TableCell>{traveler.id}</TableCell>
+                  <TableCell>{traveler.firstName} {traveler.lastName}</TableCell>
+                  <TableCell>{traveler.email}</TableCell>
+                  <TableCell>{traveler.phone || 'N/A'}</TableCell>
+                  <TableCell>{getTravelName(traveler.travelId)}</TableCell>
+                  <TableCell align="right">
+                    <IconButton size="small" color="primary" onClick={() => handleEdit(traveler)}>
+                      <EditIcon />
+                    </IconButton>
+                    <IconButton size="small" color="error" onClick={() => handleDelete(traveler.id)}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
+
+      <Dialog open={showModal} onClose={handleCloseModal} maxWidth="sm" fullWidth>
+        <DialogTitle>
+          {editingTraveler ? 'Edit Traveler' : 'Add Traveler'}
+        </DialogTitle>
+        <form onSubmit={handleSubmit}>
+          <DialogContent>
+            <Grid container spacing={2}>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  autoFocus
+                  margin="dense"
+                  label="First Name"
                   type="text"
+                  fullWidth
+                  required
                   value={formData.firstName}
                   onChange={(e) => setFormData({ ...formData, firstName: e.target.value })}
-                  required
                 />
-              </div>
-              <div className="form-group">
-                <label>Last Name *</label>
-                <input
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="Last Name"
                   type="text"
+                  fullWidth
+                  required
                   value={formData.lastName}
                   onChange={(e) => setFormData({ ...formData, lastName: e.target.value })}
-                  required
                 />
-              </div>
-              <div className="form-group">
-                <label>Email *</label>
-                <input
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  margin="dense"
+                  label="Email"
                   type="email"
+                  fullWidth
+                  required
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  required
                 />
-              </div>
-              <div className="form-group">
-                <label>Phone</label>
-                <input
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  margin="dense"
+                  label="Phone"
                   type="tel"
+                  fullWidth
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
-              </div>
-              <div className="form-group">
-                <label>Date of Birth</label>
-                <input
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  margin="dense"
+                  label="Date of Birth"
                   type="date"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
                   value={formData.dateOfBirth}
                   onChange={(e) => setFormData({ ...formData, dateOfBirth: e.target.value })}
                 />
-              </div>
-              <div className="form-group">
-                <label>Passport Number</label>
-                <input
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="Passport Number"
                   type="text"
+                  fullWidth
                   value={formData.passportNumber}
                   onChange={(e) => setFormData({ ...formData, passportNumber: e.target.value })}
                 />
-              </div>
-              <div className="form-group">
-                <label>Passport Expiry</label>
-                <input
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="Passport Expiry"
                   type="date"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
                   value={formData.passportExpiry}
                   onChange={(e) => setFormData({ ...formData, passportExpiry: e.target.value })}
                 />
-              </div>
-              <div className="form-group">
-                <label>ID Card Number</label>
-                <input
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="ID Card Number"
                   type="text"
+                  fullWidth
                   value={formData.idCardNumber}
                   onChange={(e) => setFormData({ ...formData, idCardNumber: e.target.value })}
                 />
-              </div>
-              <div className="form-group">
-                <label>ID Card Expiry</label>
-                <input
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="ID Card Expiry"
                   type="date"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
                   value={formData.idCardExpiry}
                   onChange={(e) => setFormData({ ...formData, idCardExpiry: e.target.value })}
                 />
-              </div>
-              <div className="form-group">
-                <label>Travel *</label>
-                <select
+              </Grid>
+              <Grid item xs={12}>
+                <TextField
+                  margin="dense"
+                  label="Travel"
+                  select
+                  fullWidth
+                  required
                   value={formData.travelId}
                   onChange={(e) => setFormData({ ...formData, travelId: e.target.value })}
-                  required
                 >
-                  <option value="">Select a travel</option>
+                  <MenuItem value="">Select a travel</MenuItem>
                   {travels.map((travel) => (
-                    <option key={travel.id} value={travel.id}>
+                    <MenuItem key={travel.id} value={travel.id}>
                       {travel.name}
-                    </option>
+                    </MenuItem>
                   ))}
-                </select>
-              </div>
-              <div className="modal-actions">
-                <button type="button" className="btn btn-secondary" onClick={handleCloseModal}>
-                  Cancel
-                </button>
-                <button type="submit" className="btn btn-primary">
-                  {editingTraveler ? 'Update' : 'Create'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </div>
+                </TextField>
+              </Grid>
+            </Grid>
+          </DialogContent>
+          <DialogActions>
+            <Button onClick={handleCloseModal}>Cancel</Button>
+            <Button type="submit" variant="contained" color="primary">
+              {editingTraveler ? 'Update' : 'Create'}
+            </Button>
+          </DialogActions>
+        </form>
+      </Dialog>
+    </Box>
   );
 }
 
