@@ -294,8 +294,9 @@ All API endpoints have been tested with:
    - Build: `npm run build`
 
 ### Database Changes
-- Hibernate auto-DDL updates schema
-- For production, use Liquibase/Flyway migrations
+- Liquibase manages all database schema changes
+- Migration files in `backend/src/main/resources/db/changelog/`
+- Hibernate validation mode ensures entity-schema alignment
 
 ## Deployment Considerations
 

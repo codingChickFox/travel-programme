@@ -186,7 +186,19 @@ The frontend uses React's hot module replacement. Changes to React components wi
 
 ### Database
 
-The application uses PostgreSQL with Hibernate auto-DDL update mode. Tables will be created automatically on first run.
+The application uses PostgreSQL with Liquibase for database migrations. The database schema is managed through versioned migration scripts, ensuring consistent and reliable database changes across environments.
+
+#### Database Migrations
+
+Liquibase automatically applies migrations on application startup. Migration files are located in `backend/src/main/resources/db/changelog/`.
+
+To create a new migration:
+
+1. Create a new changeset file in `backend/src/main/resources/db/changelog/changes/`
+2. Add the changeset to `db.changelog-master.yaml`
+3. Start the application - Liquibase will automatically apply the new migration
+
+**Note**: In development, Hibernate validation mode (`ddl-auto: validate`) ensures the entity models match the database schema without making automatic changes.
 
 ## Testing
 

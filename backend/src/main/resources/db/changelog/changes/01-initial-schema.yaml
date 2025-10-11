@@ -1,0 +1,238 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: system
+      changes:
+        # Create travel_groups table
+        - createTable:
+            tableName: travel_groups
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(255)
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        # Create travels table
+        - createTable:
+            tableName: travels
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: destination
+                  type: varchar(255)
+              - column:
+                  name: start_date
+                  type: date
+              - column:
+                  name: end_date
+                  type: date
+              - column:
+                  name: description
+                  type: varchar(255)
+              - column:
+                  name: travel_group_id
+                  type: bigint
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        # Create travelers table
+        - createTable:
+            tableName: travelers
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: first_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: last_name
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: phone
+                  type: varchar(255)
+              - column:
+                  name: date_of_birth
+                  type: date
+              - column:
+                  name: passport_number
+                  type: varchar(255)
+              - column:
+                  name: passport_expiry
+                  type: date
+              - column:
+                  name: id_card_number
+                  type: varchar(255)
+              - column:
+                  name: id_card_expiry
+                  type: date
+              - column:
+                  name: travel_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        # Create expenses table
+        - createTable:
+            tableName: expenses
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: description
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(15,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: category
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expense_date
+                  type: date
+              - column:
+                  name: travel_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+              - column:
+                  name: updated_at
+                  type: timestamp
+
+        # Create expense_splits table
+        - createTable:
+            tableName: expense_splits
+            columns:
+              - column:
+                  name: id
+                  type: bigserial
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: amount
+                  type: decimal(38,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expense_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: traveler_id
+                  type: bigint
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  defaultValueComputed: 'CURRENT_TIMESTAMP'
+
+        # Add foreign key constraints
+        - addForeignKeyConstraint:
+            baseTableName: travels
+            baseColumnNames: travel_group_id
+            referencedTableName: travel_groups
+            referencedColumnNames: id
+            constraintName: fk_travels_travel_group
+            onDelete: SET NULL
+
+        - addForeignKeyConstraint:
+            baseTableName: travelers
+            baseColumnNames: travel_id
+            referencedTableName: travels
+            referencedColumnNames: id
+            constraintName: fk_travelers_travel
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: expenses
+            baseColumnNames: travel_id
+            referencedTableName: travels
+            referencedColumnNames: id
+            constraintName: fk_expenses_travel
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: expense_splits
+            baseColumnNames: expense_id
+            referencedTableName: expenses
+            referencedColumnNames: id
+            constraintName: fk_expense_splits_expense
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: expense_splits
+            baseColumnNames: traveler_id
+            referencedTableName: travelers
+            referencedColumnNames: id
+            constraintName: fk_expense_splits_traveler
+            onDelete: CASCADE
