@@ -3,6 +3,7 @@ package com.travelmanager.service;
 import com.travelmanager.dto.TravelerDTO;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.Traveler;
+import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.repository.TravelerRepository;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ public class TravelerService {
     public TravelerDTO getTravelerById(Long id) {
         return travelerRepository.findById(id)
                 .map(this::convertToDTO)
-                .orElseThrow(() -> new RuntimeException("Traveler not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
     }
     
     @Transactional(readOnly = true)
@@ -43,7 +44,7 @@ public class TravelerService {
     @Transactional
     public TravelerDTO createTraveler(TravelerDTO dto) {
         Travel travel = travelRepository.findById(dto.getTravelId())
-                .orElseThrow(() -> new RuntimeException("Travel not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         
         Traveler traveler = new Traveler();
         traveler.setFirstName(dto.getFirstName());
@@ -63,7 +64,7 @@ public class TravelerService {
     @Transactional
     public TravelerDTO updateTraveler(Long id, TravelerDTO dto) {
         Traveler traveler = travelerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Traveler not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
         
         traveler.setFirstName(dto.getFirstName());
         traveler.setLastName(dto.getLastName());
@@ -80,7 +81,11 @@ public class TravelerService {
     
     @Transactional
     public void deleteTraveler(Long id) {
-        travelerRepository.deleteById(id);
+        Traveler traveler = travelerRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
+        traveler.setDeleted(true);
+        traveler.setDeletedAt(java.time.LocalDateTime.now());
+        travelerRepository.save(traveler);
     }
     
     private TravelerDTO convertToDTO(Traveler traveler) {

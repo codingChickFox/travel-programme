@@ -7,3 +7,5 @@ databaseChangeLog:
       file: db/changelog/changes/03-encrypt-sensitive-fields.yaml
   - include:
       file: db/changelog/changes/04-add-travel-info-fields.yaml
+  - include:
+      file: db/changelog/changes/05-add-soft-delete-columns.yaml

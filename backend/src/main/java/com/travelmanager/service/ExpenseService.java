@@ -6,6 +6,7 @@ import com.travelmanager.entity.Expense;
 import com.travelmanager.entity.ExpenseSplit;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.Traveler;
+import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.ExpenseRepository;
 import com.travelmanager.repository.ExpenseSplitRepository;
 import com.travelmanager.repository.TravelRepository;
@@ -37,7 +38,7 @@ public class ExpenseService {
     public ExpenseDTO getExpenseById(Long id) {
         return expenseRepository.findById(id)
                 .map(this::convertToDTO)
-                .orElseThrow(() -> new RuntimeException("Expense not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
     }
     
     @Transactional(readOnly = true)
@@ -50,7 +51,7 @@ public class ExpenseService {
     @Transactional
     public ExpenseDTO createExpense(ExpenseDTO dto) {
         Travel travel = travelRepository.findById(dto.getTravelId())
-                .orElseThrow(() -> new RuntimeException("Travel not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         
         Expense expense = new Expense();
         expense.setDescription(dto.getDescription());
@@ -65,7 +66,7 @@ public class ExpenseService {
     @Transactional
     public ExpenseDTO updateExpense(Long id, ExpenseDTO dto) {
         Expense expense = expenseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Expense not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
         
         expense.setDescription(dto.getDescription());
         expense.setAmount(dto.getAmount());
@@ -77,15 +78,19 @@ public class ExpenseService {
     
     @Transactional
     public void deleteExpense(Long id) {
-        expenseRepository.deleteById(id);
+        Expense expense = expenseRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
+        expense.setDeleted(true);
+        expense.setDeletedAt(java.time.LocalDateTime.now());
+        expenseRepository.save(expense);
     }
     
     @Transactional
     public ExpenseSplitDTO addExpenseSplit(ExpenseSplitDTO dto) {
         Expense expense = expenseRepository.findById(dto.getExpenseId())
-                .orElseThrow(() -> new RuntimeException("Expense not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
         Traveler traveler = travelerRepository.findById(dto.getTravelerId())
-                .orElseThrow(() -> new RuntimeException("Traveler not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
         
         ExpenseSplit split = new ExpenseSplit();
         split.setExpense(expense);
