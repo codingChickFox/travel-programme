@@ -4,7 +4,9 @@ import com.travelmanager.dto.TravelGroupDTO;
 import com.travelmanager.entity.TravelGroup;
 import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelGroupRepository;
+import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,7 @@ import java.util.stream.Collectors;
 public class TravelGroupService {
     
     private final TravelGroupRepository travelGroupRepository;
+    private final AuthorizationService authorizationService;
     
     @Transactional(readOnly = true)
     public List<TravelGroupDTO> getAllTravelGroups() {
@@ -50,6 +53,10 @@ public class TravelGroupService {
     
     @Transactional
     public void deleteTravelGroup(Long id) {
+        if (!authorizationService.canDelete()) {
+            throw new AccessDeniedException("Only admins can delete travel groups");
+        }
+        
         TravelGroup travelGroup = travelGroupRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
         travelGroup.setDeleted(true);
