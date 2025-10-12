@@ -21,4 +21,5 @@ public class TravelerDTO {
     private String idCardNumber;
     private LocalDate idCardExpiry;
     private Long travelId;
+    private Long userId;
 }

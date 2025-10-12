@@ -54,11 +54,18 @@ The application is configured for **development use** with the following securit
      - Each request must explicitly include the token
    - **Note**: CSRF is only a concern when using cookie-based authentication
 
-2. **Authentication: DISABLED (Development)**
-   - All API endpoints are publicly accessible
-   - **⚠️ WARNING**: This is for development only and must be changed for production
+2. **Authentication: ENABLED**
+   - JWT-based authentication through Keycloak
+   - OAuth2 Resource Server configuration
+   - For development without Keycloak, authentication can be disabled (see comments in SecurityConfig.java)
 
-3. **CORS: ENABLED**
+3. **Role-Based Access Control: ENABLED**
+   - Two roles: Admin and User
+   - Fine-grained permissions for viewing, creating, and deleting resources
+   - Personal data privacy protection for non-owners
+   - **See [ROLES_AND_ACCESS.md](ROLES_AND_ACCESS.md) for complete documentation**
+
+4. **CORS: ENABLED**
    - Allows requests from localhost:3000 (frontend) and localhost:8080 (Keycloak)
    - Should be restricted to specific domains in production
 
@@ -66,9 +73,19 @@ The application is configured for **development use** with the following securit
 
 Before deploying to production, complete the following:
 
-### 1. Enable Authentication
+### 1. Configure Keycloak Roles
 
-Uncomment the OAuth2 configuration in `SecurityConfig.java`:
+Set up the required roles in Keycloak:
+
+1. Create `admin` and `user` realm roles
+2. Assign roles to users as needed
+3. Ensure roles are included in JWT tokens via `realm_access.roles` claim
+
+See [ROLES_AND_ACCESS.md](ROLES_AND_ACCESS.md) for detailed role configuration.
+
+### 2. Verify Authentication is Enabled
+
+Authentication is now enabled by default in `SecurityConfig.java`:
 
 ```java
 @Bean
@@ -87,7 +104,7 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 }
 ```
 
-### 2. Configure Keycloak for Production
+### 3. Configure Keycloak for Production
 
 - [ ] Use HTTPS for Keycloak
 - [ ] Change default admin password
@@ -99,7 +116,7 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
 See [KEYCLOAK_SETUP.md](KEYCLOAK_SETUP.md) for detailed instructions.
 
-### 3. Database Security
+### 4. Database Security
 
 - [ ] Use strong database passwords
 - [ ] Enable SSL/TLS for database connections
@@ -125,7 +142,7 @@ encryption:
 Once set, do not change this key as existing encrypted data will become unreadable. 
 Use a key management service (AWS KMS, Azure Key Vault) for production.
 
-### 4. API Security
+### 5. API Security
 
 - [ ] Enable HTTPS only (disable HTTP)
 - [ ] Implement rate limiting
@@ -134,7 +151,7 @@ Use a key management service (AWS KMS, Azure Key Vault) for production.
 - [ ] Log security events
 - [ ] Implement proper error handling (don't expose stack traces)
 
-### 5. CORS Configuration
+### 6. CORS Configuration
 
 Update CORS to allow only production domains:
 
@@ -156,7 +173,7 @@ public CorsConfigurationSource corsConfigurationSource() {
 }
 ```
 
-### 6. Secrets Management
+### 7. Secrets Management
 
 Never commit secrets to version control:
 
@@ -165,7 +182,7 @@ Never commit secrets to version control:
 - [ ] Rotate secrets regularly
 - [ ] Use different credentials for each environment
 
-### 7. Frontend Security
+### 8. Frontend Security
 
 - [ ] Implement Content Security Policy (CSP)
 - [ ] Use HTTPS only
@@ -174,7 +191,7 @@ Never commit secrets to version control:
 - [ ] Implement token refresh logic
 - [ ] Add logout functionality
 
-### 8. Monitoring and Logging
+### 9. Monitoring and Logging
 
 - [ ] Enable security audit logging
 - [ ] Monitor for suspicious activity

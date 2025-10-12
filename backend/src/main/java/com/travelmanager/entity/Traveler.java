@@ -54,6 +54,10 @@ public class Traveler {
     @JoinColumn(name = "travel_id", nullable = false)
     private Travel travel;
     
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
+    
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     

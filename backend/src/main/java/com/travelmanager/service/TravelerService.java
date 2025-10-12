@@ -1,12 +1,17 @@
 package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelerDTO;
+import com.travelmanager.dto.TravelerPublicDTO;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.Traveler;
+import com.travelmanager.entity.User;
 import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.repository.TravelerRepository;
+import com.travelmanager.repository.UserRepository;
+import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,25 +24,54 @@ public class TravelerService {
     
     private final TravelerRepository travelerRepository;
     private final TravelRepository travelRepository;
+    private final UserRepository userRepository;
+    private final AuthorizationService authorizationService;
+    private final UserService userService;
     
     @Transactional(readOnly = true)
     public List<TravelerDTO> getAllTravelers() {
         return travelerRepository.findAll().stream()
-                .map(this::convertToDTO)
+                .filter(authorizationService::canViewTraveler)
+                .map(traveler -> {
+                    // Return full DTO if user can view personal data, otherwise public DTO
+                    if (authorizationService.canViewPersonalData(traveler)) {
+                        return convertToDTO(traveler);
+                    } else {
+                        return convertToPublicDTO(traveler);
+                    }
+                })
                 .collect(Collectors.toList());
     }
     
     @Transactional(readOnly = true)
     public TravelerDTO getTravelerById(Long id) {
-        return travelerRepository.findById(id)
-                .map(this::convertToDTO)
+        Traveler traveler = travelerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
+        
+        if (!authorizationService.canViewTraveler(traveler)) {
+            throw new AccessDeniedException("You don't have permission to view this traveler");
+        }
+        
+        // Return full DTO if user can view personal data, otherwise public DTO
+        if (authorizationService.canViewPersonalData(traveler)) {
+            return convertToDTO(traveler);
+        } else {
+            return convertToPublicDTO(traveler);
+        }
     }
     
     @Transactional(readOnly = true)
     public List<TravelerDTO> getTravelersByTravelId(Long travelId) {
         return travelerRepository.findByTravelId(travelId).stream()
-                .map(this::convertToDTO)
+                .filter(authorizationService::canViewTraveler)
+                .map(traveler -> {
+                    // Return full DTO if user can view personal data, otherwise public DTO
+                    if (authorizationService.canViewPersonalData(traveler)) {
+                        return convertToDTO(traveler);
+                    } else {
+                        return convertToPublicDTO(traveler);
+                    }
+                })
                 .collect(Collectors.toList());
     }
     
@@ -57,6 +91,13 @@ public class TravelerService {
         traveler.setIdCardNumber(dto.getIdCardNumber());
         traveler.setIdCardExpiry(dto.getIdCardExpiry());
         traveler.setTravel(travel);
+        
+        // Link traveler to user if userId is provided
+        if (dto.getUserId() != null) {
+            User user = userRepository.findById(dto.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+            traveler.setUser(user);
+        }
         
         return convertToDTO(travelerRepository.save(traveler));
     }
@@ -81,6 +122,10 @@ public class TravelerService {
     
     @Transactional
     public void deleteTraveler(Long id) {
+        if (!authorizationService.canDelete()) {
+            throw new AccessDeniedException("Only admins can delete travelers");
+        }
+        
         Traveler traveler = travelerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
         traveler.setDeleted(true);
@@ -100,7 +145,26 @@ public class TravelerService {
                 traveler.getPassportExpiry(),
                 traveler.getIdCardNumber(),
                 traveler.getIdCardExpiry(),
-                traveler.getTravel().getId()
+                traveler.getTravel().getId(),
+                traveler.getUser() != null ? traveler.getUser().getId() : null
+        );
+    }
+    
+    private TravelerDTO convertToPublicDTO(Traveler traveler) {
+        // Return a TravelerDTO with only public information (no personal data)
+        return new TravelerDTO(
+                traveler.getId(),
+                traveler.getFirstName(),
+                traveler.getLastName(),
+                null, // email hidden
+                null, // phone hidden
+                null, // dateOfBirth hidden
+                null, // passportNumber hidden
+                null, // passportExpiry hidden
+                null, // idCardNumber hidden
+                null, // idCardExpiry hidden
+                traveler.getTravel().getId(),
+                null  // userId hidden
         );
     }
 }

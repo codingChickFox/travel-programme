@@ -6,7 +6,9 @@ import com.travelmanager.entity.TravelGroup;
 import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.repository.TravelGroupRepository;
 import com.travelmanager.repository.TravelRepository;
+import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,24 +23,33 @@ public class TravelService {
     private final TravelGroupRepository travelGroupRepository;
     private final WikipediaService wikipediaService;
     private final CountryInfoService countryInfoService;
+    private final AuthorizationService authorizationService;
+    private final UserService userService;
     
     @Transactional(readOnly = true)
     public List<TravelDTO> getAllTravels() {
         return travelRepository.findAll().stream()
+                .filter(authorizationService::canViewTravel)
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
     
     @Transactional(readOnly = true)
     public TravelDTO getTravelById(Long id) {
-        return travelRepository.findById(id)
-                .map(this::convertToDTO)
+        Travel travel = travelRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
+        
+        if (!authorizationService.canViewTravel(travel)) {
+            throw new AccessDeniedException("You don't have permission to view this travel");
+        }
+        
+        return convertToDTO(travel);
     }
     
     @Transactional(readOnly = true)
     public List<TravelDTO> getTravelsByGroupId(Long groupId) {
         return travelRepository.findByTravelGroupId(groupId).stream()
+                .filter(authorizationService::canViewTravel)
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -122,6 +133,10 @@ public class TravelService {
     
     @Transactional
     public void deleteTravel(Long id) {
+        if (!authorizationService.canDelete()) {
+            throw new AccessDeniedException("Only admins can delete travels");
+        }
+        
         Travel travel = travelRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         travel.setDeleted(true);

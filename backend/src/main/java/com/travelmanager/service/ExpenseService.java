@@ -11,7 +11,9 @@ import com.travelmanager.repository.ExpenseRepository;
 import com.travelmanager.repository.ExpenseSplitRepository;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.repository.TravelerRepository;
+import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,24 +28,32 @@ public class ExpenseService {
     private final ExpenseSplitRepository expenseSplitRepository;
     private final TravelRepository travelRepository;
     private final TravelerRepository travelerRepository;
+    private final AuthorizationService authorizationService;
     
     @Transactional(readOnly = true)
     public List<ExpenseDTO> getAllExpenses() {
         return expenseRepository.findAll().stream()
+                .filter(authorizationService::canViewExpense)
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
     
     @Transactional(readOnly = true)
     public ExpenseDTO getExpenseById(Long id) {
-        return expenseRepository.findById(id)
-                .map(this::convertToDTO)
+        Expense expense = expenseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
+        
+        if (!authorizationService.canViewExpense(expense)) {
+            throw new AccessDeniedException("You don't have permission to view this expense");
+        }
+        
+        return convertToDTO(expense);
     }
     
     @Transactional(readOnly = true)
     public List<ExpenseDTO> getExpensesByTravelId(Long travelId) {
         return expenseRepository.findByTravelId(travelId).stream()
+                .filter(authorizationService::canViewExpense)
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
@@ -78,6 +88,10 @@ public class ExpenseService {
     
     @Transactional
     public void deleteExpense(Long id) {
+        if (!authorizationService.canDelete()) {
+            throw new AccessDeniedException("Only admins can delete expenses");
+        }
+        
         Expense expense = expenseRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Expense not found"));
         expense.setDeleted(true);

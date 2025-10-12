@@ -28,6 +28,9 @@ class TravelGroupServiceTest {
 
     @Mock
     private TravelGroupRepository travelGroupRepository;
+    
+    @Mock
+    private com.travelmanager.security.AuthorizationService authorizationService;
 
     @InjectMocks
     private TravelGroupService travelGroupService;
@@ -157,6 +160,7 @@ class TravelGroupServiceTest {
     void deleteTravelGroup_ShouldCallDeleteById() {
         // Given
         Long groupId = 1L;
+        when(authorizationService.canDelete()).thenReturn(true);
         when(travelGroupRepository.findById(groupId)).thenReturn(Optional.of(testGroup));
         when(travelGroupRepository.save(any(TravelGroup.class))).thenReturn(testGroup);
 

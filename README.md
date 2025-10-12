@@ -10,6 +10,7 @@ A comprehensive travel management application built with Java Spring Boot and Re
 - **Expenses**: Manage travel expenses by category (flight, hotel, car rental, food, etc.) and split costs among travelers
 - **Authentication**: Keycloak integration ready with Google authentication support (configurable)
 - **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [ENCRYPTION.md](ENCRYPTION.md))
+- **🔐 Role-Based Access Control**: Admin and User roles with fine-grained permissions (see [ROLES_AND_ACCESS.md](ROLES_AND_ACCESS.md))
 
 ## Technology Stack
 
