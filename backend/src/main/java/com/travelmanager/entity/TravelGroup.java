@@ -37,9 +37,6 @@ public class TravelGroup {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
     
-    @OneToMany(mappedBy = "travelGroup", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<Travel> travels = new ArrayList<>();
-    
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
