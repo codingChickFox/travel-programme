@@ -3,6 +3,7 @@ package com.travelmanager.service;
 import com.travelmanager.dto.TravelDTO;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.exception.ResourceNotFoundException;
+import com.travelmanager.mapper.TravelMapper;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
@@ -22,12 +23,13 @@ public class TravelService {
     private final CountryInfoService countryInfoService;
     private final AuthorizationService authorizationService;
     private final UserService userService;
+    private final TravelMapper travelMapper;
     
     @Transactional(readOnly = true)
     public List<TravelDTO> getAllTravels() {
         return travelRepository.findAll().stream()
                 .filter(authorizationService::canViewTravel)
-                .map(this::convertToDTO)
+                .map(travelMapper::toDto)
                 .collect(Collectors.toList());
     }
     
@@ -40,17 +42,12 @@ public class TravelService {
             throw new AccessDeniedException("You don't have permission to view this travel");
         }
         
-        return convertToDTO(travel);
+        return travelMapper.toDto(travel);
     }
     
     @Transactional
     public TravelDTO createTravel(TravelDTO dto) {
-        Travel travel = new Travel();
-        travel.setName(dto.getName());
-        travel.setCountry(dto.getCountry());
-        travel.setCity(dto.getCity());
-        travel.setStartDate(dto.getStartDate());
-        travel.setEndDate(dto.getEndDate());
+        Travel travel = travelMapper.toEntity(dto);
         
         // Fetch Wikipedia link
         String wikiLink = wikipediaService.findWikipediaLink(dto.getCity(), dto.getCountry());
@@ -63,7 +60,7 @@ public class TravelService {
             travel.setOfficialLanguage(countryInfo.getOfficialLanguage());
         }
         
-        return convertToDTO(travelRepository.save(travel));
+        return travelMapper.toDto(travelRepository.save(travel));
     }
     
     @Transactional
@@ -88,7 +85,7 @@ public class TravelService {
             travel.setOfficialLanguage(countryInfo.getOfficialLanguage());
         }
         
-        return convertToDTO(travelRepository.save(travel));
+        return travelMapper.toDto(travelRepository.save(travel));
     }
     
     @Transactional
@@ -102,19 +99,5 @@ public class TravelService {
         travel.setDeleted(true);
         travel.setDeletedAt(java.time.LocalDateTime.now());
         travelRepository.save(travel);
-    }
-    
-    private TravelDTO convertToDTO(Travel travel) {
-        return new TravelDTO(
-                travel.getId(),
-                travel.getName(),
-                travel.getCountry(),
-                travel.getCity(),
-                travel.getWikipediaLink(),
-                travel.getCurrency(),
-                travel.getOfficialLanguage(),
-                travel.getStartDate(),
-                travel.getEndDate()
-        );
     }
 }
