@@ -24,19 +24,30 @@ import {
   CardContent,
   CardActions,
   Grid,
+  Chip,
+  FormControl,
+  InputLabel,
+  Select,
+  OutlinedInput,
+  MenuItem,
 } from '@mui/material';
 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import LinkIcon from '@mui/icons-material/Link';
-import { getTravels, createTravel, updateTravel, deleteTravel } from '../services/api';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { getTravels, createTravel, updateTravel, deleteTravel, getTravelGroups, getTravelers } from '../services/api';
 import { formatDate } from '../utils/formatters';
 import { countries } from '../data/countries';
 import { Autocomplete, Link } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 function TravelList() {
+  const navigate = useNavigate();
   const [travels, setTravels] = useState([]);
+  const [groups, setGroups] = useState([]);
+  const [travelers, setTravelers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -46,7 +57,9 @@ function TravelList() {
     country: '',
     city: '',
     startDate: '',
-    endDate: ''
+    endDate: '',
+    groupIds: [],
+    travelerIds: []
   });
 
   const theme = useTheme();
@@ -54,6 +67,8 @@ function TravelList() {
 
   useEffect(() => {
     fetchTravels();
+    fetchGroups();
+    fetchTravelers();
   }, []);
 
   const fetchTravels = async () => {
@@ -70,8 +85,37 @@ function TravelList() {
     }
   };
 
+  const fetchGroups = async () => {
+    try {
+      const response = await getTravelGroups();
+      setGroups(response.data);
+    } catch (err) {
+      console.error('Failed to fetch groups', err);
+    }
+  };
+
+  const fetchTravelers = async () => {
+    try {
+      const response = await getTravelers();
+      setTravelers(response.data);
+    } catch (err) {
+      console.error('Failed to fetch travelers', err);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    
+    // Validate end date is at least one day after start date
+    if (formData.startDate && formData.endDate) {
+      const start = new Date(formData.startDate);
+      const end = new Date(formData.endDate);
+      if (end <= start) {
+        setError('End date must be at least one day after start date');
+        return;
+      }
+    }
+    
     try {
       if (editingTravel) {
         await updateTravel(editingTravel.id, formData);
@@ -105,7 +149,9 @@ function TravelList() {
       country: travel.country || '',
       city: travel.city || '',
       startDate: travel.startDate || '',
-      endDate: travel.endDate || ''
+      endDate: travel.endDate || '',
+      groupIds: travel.groupIds || [],
+      travelerIds: travel.travelerIds || []
     });
     setShowModal(true);
   };
@@ -118,8 +164,14 @@ function TravelList() {
       country: '',
       city: '',
       startDate: '',
-      endDate: ''
+      endDate: '',
+      groupIds: [],
+      travelerIds: []
     });
+  };
+
+  const handleViewDetail = (travelId) => {
+    navigate(`/travels/${travelId}`);
   };
 
   const getCountryFlag = (country) => {
@@ -252,6 +304,9 @@ function TravelList() {
                   </Typography>
                 </CardContent>
                 <CardActions>
+                  <IconButton size="small" color="info" onClick={() => handleViewDetail(travel.id)}>
+                    <VisibilityIcon />
+                  </IconButton>
                   <IconButton size="small" color="primary" onClick={() => handleEdit(travel)}>
                     <EditIcon />
                   </IconButton>
@@ -307,6 +362,9 @@ function TravelList() {
                   <TableCell>{formatDate(travel.startDate)}</TableCell>
                   <TableCell>{formatDate(travel.endDate)}</TableCell>
                   <TableCell align="right">
+                    <IconButton size="small" color="info" onClick={() => handleViewDetail(travel.id)}>
+                      <VisibilityIcon />
+                    </IconButton>
                     <IconButton size="small" color="primary" onClick={() => handleEdit(travel)}>
                       <EditIcon />
                     </IconButton>
@@ -393,11 +451,61 @@ function TravelList() {
               fullWidth
               required
               InputLabelProps={{ shrink: true }}
-              inputProps={{ min: new Date(Date.now() + 86400000).toISOString().split('T')[0] }}
+              inputProps={{ 
+                min: formData.startDate 
+                  ? new Date(new Date(formData.startDate).getTime() + 86400000).toISOString().split('T')[0]
+                  : new Date(Date.now() + 86400000).toISOString().split('T')[0] 
+              }}
               value={formData.endDate}
               onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-              helperText="Must be at least one day in the future"
+              helperText="Must be at least one day after start date"
             />
+            <FormControl fullWidth margin="dense" sx={{ mt: 2 }}>
+              <InputLabel>Travel Groups</InputLabel>
+              <Select
+                multiple
+                value={formData.groupIds}
+                onChange={(e) => setFormData({ ...formData, groupIds: e.target.value })}
+                input={<OutlinedInput label="Travel Groups" />}
+                renderValue={(selected) => (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    {selected.map((value) => {
+                      const group = groups.find(g => g.id === value);
+                      return <Chip key={value} label={group ? group.name : value} />;
+                    })}
+                  </Box>
+                )}
+              >
+                {groups.map((group) => (
+                  <MenuItem key={group.id} value={group.id}>
+                    {group.name}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+            <FormControl fullWidth margin="dense">
+              <InputLabel>Individual Travelers</InputLabel>
+              <Select
+                multiple
+                value={formData.travelerIds}
+                onChange={(e) => setFormData({ ...formData, travelerIds: e.target.value })}
+                input={<OutlinedInput label="Individual Travelers" />}
+                renderValue={(selected) => (
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                    {selected.map((value) => {
+                      const traveler = travelers.find(t => t.id === value);
+                      return <Chip key={value} label={traveler ? `${traveler.firstName} ${traveler.lastName}` : value} />;
+                    })}
+                  </Box>
+                )}
+              >
+                {travelers.map((traveler) => (
+                  <MenuItem key={traveler.id} value={traveler.id}>
+                    {traveler.firstName} {traveler.lastName} - {traveler.email}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
           </DialogContent>
           <DialogActions>
             <Button onClick={handleCloseModal}>Cancel</Button>

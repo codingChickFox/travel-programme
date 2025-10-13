@@ -27,6 +27,7 @@ import ReceiptIcon from '@mui/icons-material/Receipt';
 import theme from './theme';
 import TravelGroupList from './components/TravelGroupList';
 import TravelList from './components/TravelList';
+import TravelDetail from './components/TravelDetail';
 import TravelerList from './components/TravelerList';
 import ExpenseList from './components/ExpenseList';
 import Home from './components/Home';
@@ -141,6 +142,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/travel-groups" element={<TravelGroupList />} />
               <Route path="/travels" element={<TravelList />} />
+              <Route path="/travels/:id" element={<TravelDetail />} />
               <Route path="/travelers" element={<TravelerList />} />
               <Route path="/expenses" element={<ExpenseList />} />
             </Routes>
