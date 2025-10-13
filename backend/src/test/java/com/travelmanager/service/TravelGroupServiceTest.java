@@ -31,6 +31,9 @@ class TravelGroupServiceTest {
     
     @Mock
     private com.travelmanager.security.AuthorizationService authorizationService;
+    
+    @Mock
+    private com.travelmanager.mapper.TravelGroupMapper travelGroupMapper;
 
     @InjectMocks
     private TravelGroupService travelGroupService;
@@ -55,8 +58,12 @@ class TravelGroupServiceTest {
         group2.setId(2L);
         group2.setName("Friends Trip");
         group2.setDescription("Weekend with friends");
+        
+        TravelGroupDTO groupDTO2 = new TravelGroupDTO(2L, "Friends Trip", "Weekend with friends");
 
         when(travelGroupRepository.findAll()).thenReturn(Arrays.asList(testGroup, group2));
+        when(travelGroupMapper.toDto(testGroup)).thenReturn(testGroupDTO);
+        when(travelGroupMapper.toDto(group2)).thenReturn(groupDTO2);
 
         // When
         List<TravelGroupDTO> result = travelGroupService.getAllTravelGroups();
@@ -67,12 +74,14 @@ class TravelGroupServiceTest {
         assertEquals("Family Trip", result.get(0).getName());
         assertEquals("Friends Trip", result.get(1).getName());
         verify(travelGroupRepository, times(1)).findAll();
+        verify(travelGroupMapper, times(2)).toDto(any(TravelGroup.class));
     }
 
     @Test
     void getTravelGroupById_WhenExists_ShouldReturnGroup() {
         // Given
         when(travelGroupRepository.findById(1L)).thenReturn(Optional.of(testGroup));
+        when(travelGroupMapper.toDto(testGroup)).thenReturn(testGroupDTO);
 
         // When
         TravelGroupDTO result = travelGroupService.getTravelGroupById(1L);
@@ -83,6 +92,7 @@ class TravelGroupServiceTest {
         assertEquals("Family Trip", result.getName());
         assertEquals("Annual family vacation", result.getDescription());
         verify(travelGroupRepository, times(1)).findById(1L);
+        verify(travelGroupMapper, times(1)).toDto(testGroup);
     }
 
     @Test
@@ -101,12 +111,20 @@ class TravelGroupServiceTest {
     void createTravelGroup_ShouldSaveAndReturnNewGroup() {
         // Given
         TravelGroupDTO newGroupDTO = new TravelGroupDTO(null, "New Trip", "New description");
+        TravelGroup newGroup = new TravelGroup();
+        newGroup.setName("New Trip");
+        newGroup.setDescription("New description");
+        
         TravelGroup savedGroup = new TravelGroup();
         savedGroup.setId(3L);
         savedGroup.setName("New Trip");
         savedGroup.setDescription("New description");
+        
+        TravelGroupDTO savedGroupDTO = new TravelGroupDTO(3L, "New Trip", "New description");
 
+        when(travelGroupMapper.toEntity(newGroupDTO)).thenReturn(newGroup);
         when(travelGroupRepository.save(any(TravelGroup.class))).thenReturn(savedGroup);
+        when(travelGroupMapper.toDto(savedGroup)).thenReturn(savedGroupDTO);
 
         // When
         TravelGroupDTO result = travelGroupService.createTravelGroup(newGroupDTO);
@@ -117,6 +135,8 @@ class TravelGroupServiceTest {
         assertEquals("New Trip", result.getName());
         assertEquals("New description", result.getDescription());
         verify(travelGroupRepository, times(1)).save(any(TravelGroup.class));
+        verify(travelGroupMapper, times(1)).toEntity(newGroupDTO);
+        verify(travelGroupMapper, times(1)).toDto(savedGroup);
     }
 
     @Test
@@ -127,9 +147,12 @@ class TravelGroupServiceTest {
         updatedGroup.setId(1L);
         updatedGroup.setName("Updated Trip");
         updatedGroup.setDescription("Updated description");
+        
+        TravelGroupDTO updatedGroupDTO = new TravelGroupDTO(1L, "Updated Trip", "Updated description");
 
         when(travelGroupRepository.findById(1L)).thenReturn(Optional.of(testGroup));
         when(travelGroupRepository.save(any(TravelGroup.class))).thenReturn(updatedGroup);
+        when(travelGroupMapper.toDto(updatedGroup)).thenReturn(updatedGroupDTO);
 
         // When
         TravelGroupDTO result = travelGroupService.updateTravelGroup(1L, updateDTO);
@@ -140,6 +163,7 @@ class TravelGroupServiceTest {
         assertEquals("Updated description", result.getDescription());
         verify(travelGroupRepository, times(1)).findById(1L);
         verify(travelGroupRepository, times(1)).save(any(TravelGroup.class));
+        verify(travelGroupMapper, times(1)).toDto(updatedGroup);
     }
 
     @Test

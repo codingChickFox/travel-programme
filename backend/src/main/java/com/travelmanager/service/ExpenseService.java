@@ -7,6 +7,8 @@ import com.travelmanager.entity.ExpenseSplit;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.Traveler;
 import com.travelmanager.exception.ResourceNotFoundException;
+import com.travelmanager.mapper.ExpenseMapper;
+import com.travelmanager.mapper.ExpenseSplitMapper;
 import com.travelmanager.repository.ExpenseRepository;
 import com.travelmanager.repository.ExpenseSplitRepository;
 import com.travelmanager.repository.TravelRepository;
@@ -29,12 +31,14 @@ public class ExpenseService {
     private final TravelRepository travelRepository;
     private final TravelerRepository travelerRepository;
     private final AuthorizationService authorizationService;
+    private final ExpenseMapper expenseMapper;
+    private final ExpenseSplitMapper expenseSplitMapper;
     
     @Transactional(readOnly = true)
     public List<ExpenseDTO> getAllExpenses() {
         return expenseRepository.findAll().stream()
                 .filter(authorizationService::canViewExpense)
-                .map(this::convertToDTO)
+                .map(expenseMapper::toDto)
                 .collect(Collectors.toList());
     }
     
@@ -47,14 +51,14 @@ public class ExpenseService {
             throw new AccessDeniedException("You don't have permission to view this expense");
         }
         
-        return convertToDTO(expense);
+        return expenseMapper.toDto(expense);
     }
     
     @Transactional(readOnly = true)
     public List<ExpenseDTO> getExpensesByTravelId(Long travelId) {
         return expenseRepository.findByTravelId(travelId).stream()
                 .filter(authorizationService::canViewExpense)
-                .map(this::convertToDTO)
+                .map(expenseMapper::toDto)
                 .collect(Collectors.toList());
     }
     
@@ -63,14 +67,10 @@ public class ExpenseService {
         Travel travel = travelRepository.findById(dto.getTravelId())
                 .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         
-        Expense expense = new Expense();
-        expense.setDescription(dto.getDescription());
-        expense.setAmount(dto.getAmount());
-        expense.setCategory(dto.getCategory());
-        expense.setExpenseDate(dto.getExpenseDate());
+        Expense expense = expenseMapper.toEntity(dto);
         expense.setTravel(travel);
         
-        return convertToDTO(expenseRepository.save(expense));
+        return expenseMapper.toDto(expenseRepository.save(expense));
     }
     
     @Transactional
@@ -83,7 +83,7 @@ public class ExpenseService {
         expense.setCategory(dto.getCategory());
         expense.setExpenseDate(dto.getExpenseDate());
         
-        return convertToDTO(expenseRepository.save(expense));
+        return expenseMapper.toDto(expenseRepository.save(expense));
     }
     
     @Transactional
@@ -106,46 +106,25 @@ public class ExpenseService {
         Traveler traveler = travelerRepository.findById(dto.getTravelerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
         
-        ExpenseSplit split = new ExpenseSplit();
+        ExpenseSplit split = expenseSplitMapper.toEntity(dto);
         split.setExpense(expense);
         split.setTraveler(traveler);
-        split.setAmount(dto.getAmount());
         
         ExpenseSplit saved = expenseSplitRepository.save(split);
-        return convertSplitToDTO(saved);
+        return expenseSplitMapper.toDto(saved);
     }
     
     @Transactional(readOnly = true)
     public List<ExpenseSplitDTO> getExpenseSplitsByExpenseId(Long expenseId) {
         return expenseSplitRepository.findByExpenseId(expenseId).stream()
-                .map(this::convertSplitToDTO)
+                .map(expenseSplitMapper::toDto)
                 .collect(Collectors.toList());
     }
     
     @Transactional(readOnly = true)
     public List<ExpenseSplitDTO> getExpenseSplitsByTravelerId(Long travelerId) {
         return expenseSplitRepository.findByTravelerId(travelerId).stream()
-                .map(this::convertSplitToDTO)
+                .map(expenseSplitMapper::toDto)
                 .collect(Collectors.toList());
-    }
-    
-    private ExpenseDTO convertToDTO(Expense expense) {
-        return new ExpenseDTO(
-                expense.getId(),
-                expense.getDescription(),
-                expense.getAmount(),
-                expense.getCategory(),
-                expense.getExpenseDate(),
-                expense.getTravel().getId()
-        );
-    }
-    
-    private ExpenseSplitDTO convertSplitToDTO(ExpenseSplit split) {
-        return new ExpenseSplitDTO(
-                split.getId(),
-                split.getExpense().getId(),
-                split.getTraveler().getId(),
-                split.getAmount()
-        );
     }
 }

@@ -6,6 +6,7 @@ import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.Traveler;
 import com.travelmanager.entity.User;
 import com.travelmanager.exception.ResourceNotFoundException;
+import com.travelmanager.mapper.TravelerMapper;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.repository.TravelerRepository;
 import com.travelmanager.repository.UserRepository;
@@ -27,6 +28,7 @@ public class TravelerService {
     private final UserRepository userRepository;
     private final AuthorizationService authorizationService;
     private final UserService userService;
+    private final TravelerMapper travelerMapper;
     
     @Transactional(readOnly = true)
     public List<TravelerDTO> getAllTravelers() {
@@ -35,7 +37,7 @@ public class TravelerService {
                 .map(traveler -> {
                     // Return full DTO if user can view personal data, otherwise public DTO
                     if (authorizationService.canViewPersonalData(traveler)) {
-                        return convertToDTO(traveler);
+                        return travelerMapper.toDto(traveler);
                     } else {
                         return convertToPublicDTO(traveler);
                     }
@@ -54,7 +56,7 @@ public class TravelerService {
         
         // Return full DTO if user can view personal data, otherwise public DTO
         if (authorizationService.canViewPersonalData(traveler)) {
-            return convertToDTO(traveler);
+            return travelerMapper.toDto(traveler);
         } else {
             return convertToPublicDTO(traveler);
         }
@@ -67,7 +69,7 @@ public class TravelerService {
                 .map(traveler -> {
                     // Return full DTO if user can view personal data, otherwise public DTO
                     if (authorizationService.canViewPersonalData(traveler)) {
-                        return convertToDTO(traveler);
+                        return travelerMapper.toDto(traveler);
                     } else {
                         return convertToPublicDTO(traveler);
                     }
@@ -80,16 +82,7 @@ public class TravelerService {
         Travel travel = travelRepository.findById(dto.getTravelId())
                 .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         
-        Traveler traveler = new Traveler();
-        traveler.setFirstName(dto.getFirstName());
-        traveler.setLastName(dto.getLastName());
-        traveler.setEmail(dto.getEmail());
-        traveler.setPhone(dto.getPhone());
-        traveler.setDateOfBirth(dto.getDateOfBirth());
-        traveler.setPassportNumber(dto.getPassportNumber());
-        traveler.setPassportExpiry(dto.getPassportExpiry());
-        traveler.setIdCardNumber(dto.getIdCardNumber());
-        traveler.setIdCardExpiry(dto.getIdCardExpiry());
+        Traveler traveler = travelerMapper.toEntity(dto);
         traveler.setTravel(travel);
         
         // Link traveler to user if userId is provided
@@ -99,7 +92,7 @@ public class TravelerService {
             traveler.setUser(user);
         }
         
-        return convertToDTO(travelerRepository.save(traveler));
+        return travelerMapper.toDto(travelerRepository.save(traveler));
     }
     
     @Transactional
@@ -117,7 +110,7 @@ public class TravelerService {
         traveler.setIdCardNumber(dto.getIdCardNumber());
         traveler.setIdCardExpiry(dto.getIdCardExpiry());
         
-        return convertToDTO(travelerRepository.save(traveler));
+        return travelerMapper.toDto(travelerRepository.save(traveler));
     }
     
     @Transactional
@@ -131,23 +124,6 @@ public class TravelerService {
         traveler.setDeleted(true);
         traveler.setDeletedAt(java.time.LocalDateTime.now());
         travelerRepository.save(traveler);
-    }
-    
-    private TravelerDTO convertToDTO(Traveler traveler) {
-        return new TravelerDTO(
-                traveler.getId(),
-                traveler.getFirstName(),
-                traveler.getLastName(),
-                traveler.getEmail(),
-                traveler.getPhone(),
-                traveler.getDateOfBirth(),
-                traveler.getPassportNumber(),
-                traveler.getPassportExpiry(),
-                traveler.getIdCardNumber(),
-                traveler.getIdCardExpiry(),
-                traveler.getTravel().getId(),
-                traveler.getUser() != null ? traveler.getUser().getId() : null
-        );
     }
     
     private TravelerDTO convertToPublicDTO(Traveler traveler) {
