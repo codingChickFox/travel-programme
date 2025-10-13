@@ -126,14 +126,14 @@ This shouldn't happen in development mode. Check:
 
 ## Next Steps
 
-- Read the [full README](README.md) for detailed information
+- Read the [full README](../README.md) for detailed information
 - Set up [Keycloak authentication](KEYCLOAK_SETUP.md)
-- Explore the API endpoints
+- Explore the [API endpoints](API.md)
 - Customize the application for your needs
 
 ## Support
 
 For issues or questions:
-- Check the documentation in README.md
-- Review the API endpoints documentation
+- Check the documentation in ../README.md
+- Review the [API endpoints documentation](API.md)
 - Check Docker logs: `docker compose logs`

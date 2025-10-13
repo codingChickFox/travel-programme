@@ -9,8 +9,8 @@ A comprehensive travel management application built with Java Spring Boot and Re
 - **Travelers**: Track personal information including email, phone, date of birth, passport, and ID card details
 - **Expenses**: Manage travel expenses by category (flight, hotel, car rental, food, etc.) and split costs among travelers
 - **Authentication**: Keycloak integration ready with Google authentication support (configurable)
-- **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [ENCRYPTION.md](ENCRYPTION.md))
-- **🔐 Role-Based Access Control**: Admin and User roles with fine-grained permissions (see [ROLES_AND_ACCESS.md](ROLES_AND_ACCESS.md))
+- **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [docs/ENCRYPTION.md](docs/ENCRYPTION.md))
+- **🔐 Role-Based Access Control**: Admin and User roles with fine-grained permissions (see [docs/ROLES_AND_ACCESS.md](docs/ROLES_AND_ACCESS.md))
 
 ## Technology Stack
 
@@ -105,57 +105,15 @@ npm start
 
 The frontend will be available at http://localhost:3000
 
-## API Documentation
+## Application Preview
 
-The REST API is fully documented using **OpenAPI 3.0 (Swagger)**. Once the backend is running, you can explore and test the API interactively:
+### Interactive API Documentation (Swagger UI)
 
-- **Swagger UI**: http://localhost:8081/api/swagger-ui/index.html
-- **OpenAPI Specification**: http://localhost:8081/api/v3/api-docs
-
-The Swagger UI provides:
-- Complete API reference with all endpoints
-- Request/response schemas
-- Interactive testing capability
-- Example requests and responses
-- Parameter descriptions and validation rules
+The application includes comprehensive API documentation with an interactive interface:
 
 ![Swagger UI](https://github.com/user-attachments/assets/8433a4d9-8c47-4762-96eb-41350044e5e2)
 
-## API Endpoints
-
-### Travel Groups
-- `GET /api/travel-groups` - Get all travel groups
-- `GET /api/travel-groups/{id}` - Get travel group by ID
-- `POST /api/travel-groups` - Create travel group
-- `PUT /api/travel-groups/{id}` - Update travel group
-- `DELETE /api/travel-groups/{id}` - Delete travel group
-
-### Travels
-- `GET /api/travels` - Get all travels
-- `GET /api/travels?groupId={groupId}` - Get travels by group
-- `GET /api/travels/{id}` - Get travel by ID
-- `POST /api/travels` - Create travel
-- `PUT /api/travels/{id}` - Update travel
-- `DELETE /api/travels/{id}` - Delete travel
-
-### Travelers
-- `GET /api/travelers` - Get all travelers
-- `GET /api/travelers?travelId={travelId}` - Get travelers by travel
-- `GET /api/travelers/{id}` - Get traveler by ID
-- `POST /api/travelers` - Create traveler
-- `PUT /api/travelers/{id}` - Update traveler
-- `DELETE /api/travelers/{id}` - Delete traveler
-
-### Expenses
-- `GET /api/expenses` - Get all expenses
-- `GET /api/expenses?travelId={travelId}` - Get expenses by travel
-- `GET /api/expenses/{id}` - Get expense by ID
-- `POST /api/expenses` - Create expense
-- `PUT /api/expenses/{id}` - Update expense
-- `DELETE /api/expenses/{id}` - Delete expense
-- `POST /api/expenses/splits` - Create expense split
-- `GET /api/expenses/{expenseId}/splits` - Get splits for expense
-- `GET /api/expenses/splits/traveler/{travelerId}` - Get splits for traveler
+Access at: http://localhost:8081/api/swagger-ui/index.html (after starting the backend)
 
 ## Project Structure
 
@@ -186,15 +144,34 @@ travel-programme/
 └── docker-compose.yml               # Docker services configuration
 ```
 
-## Database Schema
+## Documentation
 
-The application uses the following main entities:
+Comprehensive documentation is available in the [`docs/`](docs/) folder:
 
-- **TravelGroup**: Groups for organizing travels
-- **Travel**: Travel plans with dates and destinations
-- **Traveler**: Personal information and travel documents
-- **Expense**: Travel expenses with categories
-- **ExpenseSplit**: Cost splitting among travelers
+### Getting Started
+- **[Quick Start Guide](docs/QUICKSTART.md)** - Get the application running in 5 minutes
+- **[Keycloak Setup](docs/KEYCLOAK_SETUP.md)** - Configure authentication with Keycloak and Google OAuth
+
+### API & Database
+- **[API Documentation](docs/API.md)** - Complete REST API reference and endpoint documentation
+- **[Database Schema](docs/DATABASE_SCHEMA.md)** - Database entities and relationships
+- **[Database Migrations](docs/DATABASE_MIGRATIONS.md)** - Managing database schema changes
+
+### Security & Data Protection
+- **[Security Guide](docs/SECURITY.md)** - Security best practices and production considerations
+- **[Data Encryption](docs/ENCRYPTION.md)** - AES-256 encryption for sensitive personal data
+- **[Roles & Access Control](docs/ROLES_AND_ACCESS.md)** - Role-based access control (RBAC) implementation
+
+### Development & Implementation
+- **[Localization Guide](docs/LOCALIZATION_GUIDE.md)** - Portuguese formatting for dates, numbers, and currency
+- **[Implementation Summary](docs/IMPLEMENTATION_SUMMARY.md)** - Complete implementation overview and architecture
+- **[Quality & Security Implementation](docs/QUALITY_SECURITY_IMPLEMENTATION.md)** - Code quality and security measures
+- **[Travel Form Changes](docs/TRAVEL_FORM_CHANGES.md)** - Travel form implementation details
+- **[Travel Info Implementation](docs/TRAVEL_INFO_IMPLEMENTATION.md)** - Travel information feature details
+
+### Testing
+- **[Backend Tests](backend/TEST_DOCUMENTATION.md)** - Backend testing documentation (unit, integration, E2E)
+- **[Frontend Tests](frontend/CYPRESS_TESTING.md)** - Cypress E2E testing documentation
 
 ## Development
 
@@ -308,7 +285,7 @@ The production build will be in the `frontend/build` directory.
 Personal data is encrypted at rest using AES-256:
 - Email addresses, phone numbers, passport numbers, and ID card numbers are automatically encrypted before storage
 - Encryption key must be set via `ENCRYPTION_SECRET_KEY` environment variable in production
-- See [ENCRYPTION.md](ENCRYPTION.md) for detailed documentation
+- See [docs/ENCRYPTION.md](docs/ENCRYPTION.md) for detailed documentation
 
 ### Dependency Updates
 Automated dependency updates are managed by Dependabot:
