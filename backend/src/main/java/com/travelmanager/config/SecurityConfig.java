@@ -36,6 +36,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(authz -> authz
                 // Health check endpoints (if any)
                 .requestMatchers("/actuator/**").permitAll()
+                // Swagger/OpenAPI documentation endpoints
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 // All other API endpoints require authentication
                 // For development without Keycloak, temporarily change to: .anyRequest().permitAll()
                 .anyRequest().authenticated()

@@ -85,6 +85,10 @@ mvnw.cmd spring-boot:run
 
 The backend API will be available at http://localhost:8081/api
 
+**API Documentation**: Once the backend is running, you can access the interactive Swagger UI documentation at:
+- **Swagger UI**: http://localhost:8081/api/swagger-ui/index.html
+- **OpenAPI JSON**: http://localhost:8081/api/v3/api-docs
+
 ### 4. Install Frontend Dependencies
 
 ```bash
@@ -100,6 +104,22 @@ npm start
 ```
 
 The frontend will be available at http://localhost:3000
+
+## API Documentation
+
+The REST API is fully documented using **OpenAPI 3.0 (Swagger)**. Once the backend is running, you can explore and test the API interactively:
+
+- **Swagger UI**: http://localhost:8081/api/swagger-ui/index.html
+- **OpenAPI Specification**: http://localhost:8081/api/v3/api-docs
+
+The Swagger UI provides:
+- Complete API reference with all endpoints
+- Request/response schemas
+- Interactive testing capability
+- Example requests and responses
+- Parameter descriptions and validation rules
+
+![Swagger UI](https://github.com/user-attachments/assets/8433a4d9-8c47-4762-96eb-41350044e5e2)
 
 ## API Endpoints
 
