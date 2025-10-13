@@ -24,10 +24,10 @@ public class Travel {
     @Column(nullable = false)
     private String name;
     
-    private String destination;
-    
+    @Column(nullable = false)
     private String country;
     
+    @Column(nullable = false)
     private String city;
     
     @Column(name = "wikipedia_link")
@@ -38,17 +38,11 @@ public class Travel {
     @Column(name = "official_language")
     private String officialLanguage;
     
-    @Column(name = "start_date")
+    @Column(name = "start_date", nullable = false)
     private LocalDate startDate;
     
-    @Column(name = "end_date")
+    @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
-    
-    private String description;
-    
-    @ManyToOne
-    @JoinColumn(name = "travel_group_id")
-    private TravelGroup travelGroup;
     
     @OneToMany(mappedBy = "travel", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Traveler> travelers = new ArrayList<>();

@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,16 +24,12 @@ public class TravelController {
     
     private final TravelService travelService;
     
-    @Operation(summary = "Get all travels", description = "Retrieve a list of all travels, optionally filtered by group ID")
+    @Operation(summary = "Get all travels", description = "Retrieve a list of all travels")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Successfully retrieved list of travels")
     })
     @GetMapping
-    public ResponseEntity<List<TravelDTO>> getAllTravels(
-            @Parameter(description = "Optional group ID to filter travels") @RequestParam(required = false) Long groupId) {
-        if (groupId != null) {
-            return ResponseEntity.ok(travelService.getTravelsByGroupId(groupId));
-        }
+    public ResponseEntity<List<TravelDTO>> getAllTravels() {
         return ResponseEntity.ok(travelService.getAllTravels());
     }
     
@@ -54,7 +51,7 @@ public class TravelController {
     })
     @PostMapping
     public ResponseEntity<TravelDTO> createTravel(
-            @Parameter(description = "Travel details") @RequestBody TravelDTO dto) {
+            @Parameter(description = "Travel details") @Valid @RequestBody TravelDTO dto) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(travelService.createTravel(dto));
     }
@@ -68,7 +65,7 @@ public class TravelController {
     @PutMapping("/{id}")
     public ResponseEntity<TravelDTO> updateTravel(
             @Parameter(description = "ID of the travel to update") @PathVariable Long id,
-            @Parameter(description = "Updated travel details") @RequestBody TravelDTO dto) {
+            @Parameter(description = "Updated travel details") @Valid @RequestBody TravelDTO dto) {
         return ResponseEntity.ok(travelService.updateTravel(id, dto));
     }
     

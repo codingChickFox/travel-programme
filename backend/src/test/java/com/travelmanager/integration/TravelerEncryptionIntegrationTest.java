@@ -53,10 +53,10 @@ class TravelerEncryptionIntegrationTest {
 
         Travel travel = new Travel();
         travel.setName("Test Travel");
-        travel.setDestination("Paris");
+        travel.setCountry("France");
+        travel.setCity("Paris");
         travel.setStartDate(LocalDate.now());
         travel.setEndDate(LocalDate.now().plusDays(7));
-        travel.setTravelGroup(group);
         travel = travelRepository.save(travel);
 
         // Given: Create a traveler with sensitive data
@@ -130,8 +130,10 @@ class TravelerEncryptionIntegrationTest {
 
         Travel travel = new Travel();
         travel.setName("Test Travel");
-        travel.setDestination("Paris");
-        travel.setTravelGroup(group);
+        travel.setCountry("France");
+        travel.setCity("Paris");
+        travel.setStartDate(LocalDate.now());
+        travel.setEndDate(LocalDate.now().plusDays(7));
         travel = travelRepository.save(travel);
 
         // Given: Create two travelers with the same email

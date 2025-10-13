@@ -2,9 +2,7 @@ package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelDTO;
 import com.travelmanager.entity.Travel;
-import com.travelmanager.entity.TravelGroup;
 import com.travelmanager.exception.ResourceNotFoundException;
-import com.travelmanager.repository.TravelGroupRepository;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +18,6 @@ import java.util.stream.Collectors;
 public class TravelService {
     
     private final TravelRepository travelRepository;
-    private final TravelGroupRepository travelGroupRepository;
     private final WikipediaService wikipediaService;
     private final CountryInfoService countryInfoService;
     private final AuthorizationService authorizationService;
@@ -46,44 +43,24 @@ public class TravelService {
         return convertToDTO(travel);
     }
     
-    @Transactional(readOnly = true)
-    public List<TravelDTO> getTravelsByGroupId(Long groupId) {
-        return travelRepository.findByTravelGroupId(groupId).stream()
-                .filter(authorizationService::canViewTravel)
-                .map(this::convertToDTO)
-                .collect(Collectors.toList());
-    }
-    
     @Transactional
     public TravelDTO createTravel(TravelDTO dto) {
         Travel travel = new Travel();
         travel.setName(dto.getName());
-        travel.setDestination(dto.getDestination());
         travel.setCountry(dto.getCountry());
         travel.setCity(dto.getCity());
         travel.setStartDate(dto.getStartDate());
         travel.setEndDate(dto.getEndDate());
-        travel.setDescription(dto.getDescription());
         
-        // Fetch Wikipedia link if city is provided
-        if (dto.getCity() != null && !dto.getCity().trim().isEmpty()) {
-            String wikiLink = wikipediaService.findWikipediaLink(dto.getCity(), dto.getCountry());
-            travel.setWikipediaLink(wikiLink);
-        }
+        // Fetch Wikipedia link
+        String wikiLink = wikipediaService.findWikipediaLink(dto.getCity(), dto.getCountry());
+        travel.setWikipediaLink(wikiLink);
         
-        // Fetch country info (currency and language) if country is provided
-        if (dto.getCountry() != null && !dto.getCountry().trim().isEmpty()) {
-            CountryInfoService.CountryInfo countryInfo = countryInfoService.getCountryInfo(dto.getCountry());
-            if (countryInfo != null) {
-                travel.setCurrency(countryInfo.getCurrency());
-                travel.setOfficialLanguage(countryInfo.getOfficialLanguage());
-            }
-        }
-        
-        if (dto.getTravelGroupId() != null) {
-            TravelGroup travelGroup = travelGroupRepository.findById(dto.getTravelGroupId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
-            travel.setTravelGroup(travelGroup);
+        // Fetch country info (currency and language)
+        CountryInfoService.CountryInfo countryInfo = countryInfoService.getCountryInfo(dto.getCountry());
+        if (countryInfo != null) {
+            travel.setCurrency(countryInfo.getCurrency());
+            travel.setOfficialLanguage(countryInfo.getOfficialLanguage());
         }
         
         return convertToDTO(travelRepository.save(travel));
@@ -95,37 +72,20 @@ public class TravelService {
                 .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
         
         travel.setName(dto.getName());
-        travel.setDestination(dto.getDestination());
         travel.setCountry(dto.getCountry());
         travel.setCity(dto.getCity());
         travel.setStartDate(dto.getStartDate());
         travel.setEndDate(dto.getEndDate());
-        travel.setDescription(dto.getDescription());
         
-        // Fetch Wikipedia link if city changed
-        if (dto.getCity() != null && !dto.getCity().trim().isEmpty()) {
-            String wikiLink = wikipediaService.findWikipediaLink(dto.getCity(), dto.getCountry());
-            travel.setWikipediaLink(wikiLink);
-        } else {
-            travel.setWikipediaLink(null);
-        }
+        // Fetch Wikipedia link
+        String wikiLink = wikipediaService.findWikipediaLink(dto.getCity(), dto.getCountry());
+        travel.setWikipediaLink(wikiLink);
         
-        // Fetch country info if country changed
-        if (dto.getCountry() != null && !dto.getCountry().trim().isEmpty()) {
-            CountryInfoService.CountryInfo countryInfo = countryInfoService.getCountryInfo(dto.getCountry());
-            if (countryInfo != null) {
-                travel.setCurrency(countryInfo.getCurrency());
-                travel.setOfficialLanguage(countryInfo.getOfficialLanguage());
-            }
-        } else {
-            travel.setCurrency(null);
-            travel.setOfficialLanguage(null);
-        }
-        
-        if (dto.getTravelGroupId() != null) {
-            TravelGroup travelGroup = travelGroupRepository.findById(dto.getTravelGroupId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
-            travel.setTravelGroup(travelGroup);
+        // Fetch country info
+        CountryInfoService.CountryInfo countryInfo = countryInfoService.getCountryInfo(dto.getCountry());
+        if (countryInfo != null) {
+            travel.setCurrency(countryInfo.getCurrency());
+            travel.setOfficialLanguage(countryInfo.getOfficialLanguage());
         }
         
         return convertToDTO(travelRepository.save(travel));
@@ -148,16 +108,13 @@ public class TravelService {
         return new TravelDTO(
                 travel.getId(),
                 travel.getName(),
-                travel.getDestination(),
                 travel.getCountry(),
                 travel.getCity(),
                 travel.getWikipediaLink(),
                 travel.getCurrency(),
                 travel.getOfficialLanguage(),
                 travel.getStartDate(),
-                travel.getEndDate(),
-                travel.getDescription(),
-                travel.getTravelGroup() != null ? travel.getTravelGroup().getId() : null
+                travel.getEndDate()
         );
     }
 }

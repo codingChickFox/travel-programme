@@ -1,0 +1,45 @@
+databaseChangeLog:
+  - changeSet:
+      id: 7
+      author: system
+      changes:
+        # Drop destination column (legacy field)
+        - dropColumn:
+            tableName: travels
+            columnName: destination
+        
+        # Drop description column
+        - dropColumn:
+            tableName: travels
+            columnName: description
+        
+        # Drop travel_group_id foreign key constraint first
+        - dropForeignKeyConstraint:
+            baseTableName: travels
+            constraintName: fk_travels_travel_group
+        
+        # Drop travel_group_id column
+        - dropColumn:
+            tableName: travels
+            columnName: travel_group_id
+        
+        # Add NOT NULL constraints to required fields
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: country
+            columnDataType: varchar(255)
+        
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: city
+            columnDataType: varchar(255)
+        
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: start_date
+            columnDataType: date
+        
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: end_date
+            columnDataType: date
