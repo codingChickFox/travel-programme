@@ -1,7 +1,6 @@
 package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelerDTO;
-import com.travelmanager.dto.TravelerPublicDTO;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.Traveler;
 import com.travelmanager.entity.User;
