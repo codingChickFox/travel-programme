@@ -2,9 +2,11 @@ package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelGroupDTO;
 import com.travelmanager.entity.TravelGroup;
+import com.travelmanager.entity.Traveler;
 import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.mapper.TravelGroupMapper;
 import com.travelmanager.repository.TravelGroupRepository;
+import com.travelmanager.repository.TravelerRepository;
 import com.travelmanager.security.AuthorizationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,6 +21,7 @@ import java.util.stream.Collectors;
 public class TravelGroupService {
     
     private final TravelGroupRepository travelGroupRepository;
+    private final TravelerRepository travelerRepository;
     private final AuthorizationService authorizationService;
     private final TravelGroupMapper travelGroupMapper;
     
@@ -62,5 +65,38 @@ public class TravelGroupService {
         travelGroup.setDeleted(true);
         travelGroup.setDeletedAt(java.time.LocalDateTime.now());
         travelGroupRepository.save(travelGroup);
+    }
+    
+    @Transactional
+    public TravelGroupDTO addTravelerToGroup(Long groupId, Long travelerId) {
+        TravelGroup group = travelGroupRepository.findById(groupId)
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
+        Traveler traveler = travelerRepository.findById(travelerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
+        
+        // Check if traveler is already in the group
+        if (group.getTravelers().contains(traveler)) {
+            throw new IllegalArgumentException("Traveler is already in this group");
+        }
+        
+        group.getTravelers().add(traveler);
+        traveler.getGroups().add(group);
+        
+        travelGroupRepository.save(group);
+        return travelGroupMapper.toDto(group);
+    }
+    
+    @Transactional
+    public TravelGroupDTO removeTravelerFromGroup(Long groupId, Long travelerId) {
+        TravelGroup group = travelGroupRepository.findById(groupId)
+                .orElseThrow(() -> new ResourceNotFoundException("Travel group not found"));
+        Traveler traveler = travelerRepository.findById(travelerId)
+                .orElseThrow(() -> new ResourceNotFoundException("Traveler not found"));
+        
+        group.getTravelers().remove(traveler);
+        traveler.getGroups().remove(group);
+        
+        travelGroupRepository.save(group);
+        return travelGroupMapper.toDto(group);
     }
 }

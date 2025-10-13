@@ -1,6 +1,7 @@
 package com.travelmanager.controller;
 
 import com.travelmanager.dto.TravelDTO;
+import com.travelmanager.dto.TravelDetailDTO;
 import com.travelmanager.service.TravelService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -79,5 +80,16 @@ public class TravelController {
             @Parameter(description = "ID of the travel to delete") @PathVariable Long id) {
         travelService.deleteTravel(id);
         return ResponseEntity.noContent().build();
+    }
+    
+    @Operation(summary = "Get travel detail", description = "Retrieve detailed information about a travel including all travelers and groups")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved travel detail"),
+            @ApiResponse(responseCode = "404", description = "Travel not found")
+    })
+    @GetMapping("/{id}/detail")
+    public ResponseEntity<TravelDetailDTO> getTravelDetail(
+            @Parameter(description = "ID of the travel to retrieve") @PathVariable Long id) {
+        return ResponseEntity.ok(travelService.getTravelDetail(id));
     }
 }

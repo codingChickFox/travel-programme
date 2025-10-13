@@ -79,4 +79,29 @@ public class TravelGroupController {
         travelGroupService.deleteTravelGroup(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @Operation(summary = "Add traveler to group", description = "Add a traveler to a travel group")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Traveler added to group successfully"),
+            @ApiResponse(responseCode = "404", description = "Travel group or traveler not found"),
+            @ApiResponse(responseCode = "400", description = "Traveler already in group")
+    })
+    @PostMapping("/{groupId}/travelers/{travelerId}")
+    public ResponseEntity<TravelGroupDTO> addTravelerToGroup(
+            @Parameter(description = "ID of the travel group") @PathVariable Long groupId,
+            @Parameter(description = "ID of the traveler to add") @PathVariable Long travelerId) {
+        return ResponseEntity.ok(travelGroupService.addTravelerToGroup(groupId, travelerId));
+    }
+    
+    @Operation(summary = "Remove traveler from group", description = "Remove a traveler from a travel group")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Traveler removed from group successfully"),
+            @ApiResponse(responseCode = "404", description = "Travel group or traveler not found")
+    })
+    @DeleteMapping("/{groupId}/travelers/{travelerId}")
+    public ResponseEntity<TravelGroupDTO> removeTravelerFromGroup(
+            @Parameter(description = "ID of the travel group") @PathVariable Long groupId,
+            @Parameter(description = "ID of the traveler to remove") @PathVariable Long travelerId) {
+        return ResponseEntity.ok(travelGroupService.removeTravelerFromGroup(groupId, travelerId));
+    }
 }

@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "travelers")
@@ -50,13 +52,28 @@ public class Traveler {
     @Column(name = "id_card_expiry")
     private LocalDate idCardExpiry;
     
+    @Column(name = "driving_license_number")
+    @Convert(converter = EncryptedStringConverter.class)
+    private String drivingLicenseNumber;
+    
+    @Column(name = "driving_license_expiry")
+    private LocalDate drivingLicenseExpiry;
+    
     @ManyToOne
-    @JoinColumn(name = "travel_id", nullable = false)
+    @JoinColumn(name = "travel_id")
     private Travel travel;
     
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+    
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "traveler_groups",
+        joinColumns = @JoinColumn(name = "traveler_id"),
+        inverseJoinColumns = @JoinColumn(name = "travel_group_id")
+    )
+    private Set<TravelGroup> groups = new HashSet<>();
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;

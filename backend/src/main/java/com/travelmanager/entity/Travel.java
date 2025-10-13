@@ -8,7 +8,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "travels")
@@ -49,6 +51,9 @@ public class Travel {
     
     @OneToMany(mappedBy = "travel", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Expense> expenses = new ArrayList<>();
+    
+    @ManyToMany(mappedBy = "travels", fetch = FetchType.LAZY)
+    private Set<TravelGroup> groups = new HashSet<>();
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;
