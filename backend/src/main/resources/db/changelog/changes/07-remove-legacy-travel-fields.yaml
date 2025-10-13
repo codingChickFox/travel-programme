@@ -1,0 +1,68 @@
+databaseChangeLog:
+  - changeSet:
+      id: 7
+      author: system
+      changes:
+        # Update existing NULL values before adding NOT NULL constraints
+        - sql:
+            sql: UPDATE travels SET country = 'Unknown' WHERE country IS NULL
+        
+        - sql:
+            sql: UPDATE travels SET city = 'Unknown' WHERE city IS NULL
+        
+        - sql:
+            sql: UPDATE travels SET start_date = CURRENT_DATE() WHERE start_date IS NULL
+            dbms: h2
+        
+        - sql:
+            sql: UPDATE travels SET start_date = CURRENT_DATE WHERE start_date IS NULL
+            dbms: postgresql
+        
+        - sql:
+            sql: UPDATE travels SET end_date = DATEADD('DAY', 1, CURRENT_DATE()) WHERE end_date IS NULL
+            dbms: h2
+        
+        - sql:
+            sql: UPDATE travels SET end_date = CURRENT_DATE + INTERVAL '1 day' WHERE end_date IS NULL
+            dbms: postgresql
+        
+        # Drop destination column (legacy field)
+        - dropColumn:
+            tableName: travels
+            columnName: destination
+        
+        # Drop description column
+        - dropColumn:
+            tableName: travels
+            columnName: description
+        
+        # Drop travel_group_id foreign key constraint first
+        - dropForeignKeyConstraint:
+            baseTableName: travels
+            constraintName: fk_travels_travel_group
+        
+        # Drop travel_group_id column
+        - dropColumn:
+            tableName: travels
+            columnName: travel_group_id
+        
+        # Add NOT NULL constraints to required fields
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: country
+            columnDataType: varchar(255)
+        
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: city
+            columnDataType: varchar(255)
+        
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: start_date
+            columnDataType: date
+        
+        - addNotNullConstraint:
+            tableName: travels
+            columnName: end_date
+            columnDataType: date

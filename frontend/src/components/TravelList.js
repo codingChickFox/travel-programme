@@ -23,7 +23,6 @@ import {
   Card,
   CardContent,
   CardActions,
-  MenuItem,
   Grid,
 } from '@mui/material';
 
@@ -31,27 +30,23 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import LinkIcon from '@mui/icons-material/Link';
-import { getTravels, createTravel, updateTravel, deleteTravel, getTravelGroups } from '../services/api';
+import { getTravels, createTravel, updateTravel, deleteTravel } from '../services/api';
 import { formatDate } from '../utils/formatters';
 import { countries } from '../data/countries';
 import { Autocomplete, Link } from '@mui/material';
 
 function TravelList() {
   const [travels, setTravels] = useState([]);
-  const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [editingTravel, setEditingTravel] = useState(null);
   const [formData, setFormData] = useState({
     name: '',
-    destination: '',
     country: '',
     city: '',
     startDate: '',
-    endDate: '',
-    description: '',
-    travelGroupId: ''
+    endDate: ''
   });
 
   const theme = useTheme();
@@ -59,7 +54,6 @@ function TravelList() {
 
   useEffect(() => {
     fetchTravels();
-    fetchGroups();
   }, []);
 
   const fetchTravels = async () => {
@@ -76,26 +70,13 @@ function TravelList() {
     }
   };
 
-  const fetchGroups = async () => {
-    try {
-      const response = await getTravelGroups();
-      setGroups(response.data);
-    } catch (err) {
-      console.error('Failed to fetch groups', err);
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const data = {
-        ...formData,
-        travelGroupId: formData.travelGroupId ? parseInt(formData.travelGroupId) : null
-      };
       if (editingTravel) {
-        await updateTravel(editingTravel.id, data);
+        await updateTravel(editingTravel.id, formData);
       } else {
-        await createTravel(data);
+        await createTravel(formData);
       }
       fetchTravels();
       handleCloseModal();
@@ -121,13 +102,10 @@ function TravelList() {
     setEditingTravel(travel);
     setFormData({
       name: travel.name,
-      destination: travel.destination || '',
       country: travel.country || '',
       city: travel.city || '',
       startDate: travel.startDate || '',
-      endDate: travel.endDate || '',
-      description: travel.description || '',
-      travelGroupId: travel.travelGroupId || ''
+      endDate: travel.endDate || ''
     });
     setShowModal(true);
   };
@@ -137,19 +115,11 @@ function TravelList() {
     setEditingTravel(null);
     setFormData({
       name: '',
-      destination: '',
       country: '',
       city: '',
       startDate: '',
-      endDate: '',
-      description: '',
-      travelGroupId: ''
+      endDate: ''
     });
-  };
-
-  const getGroupName = (groupId) => {
-    const group = groups.find(g => g.id === groupId);
-    return group ? group.name : 'N/A';
   };
 
   const getCountryFlag = (country) => {
@@ -277,16 +247,8 @@ function TravelList() {
                       <strong>Language:</strong> {travel.officialLanguage}
                     </Typography>
                   )}
-                  {travel.destination && (
-                    <Typography variant="body2" color="text.secondary">
-                      <strong>Destination:</strong> {travel.destination}
-                    </Typography>
-                  )}
                   <Typography variant="body2" color="text.secondary">
                     <strong>Dates:</strong> {formatDate(travel.startDate)} - {formatDate(travel.endDate)}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    <strong>Group:</strong> {getGroupName(travel.travelGroupId)}
                   </Typography>
                 </CardContent>
                 <CardActions>
@@ -312,7 +274,6 @@ function TravelList() {
                 <TableCell>Info</TableCell>
                 <TableCell>Start Date</TableCell>
                 <TableCell>End Date</TableCell>
-                <TableCell>Group</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -322,27 +283,22 @@ function TravelList() {
                   <TableCell>{travel.id}</TableCell>
                   <TableCell>{travel.name}</TableCell>
                   <TableCell>
-                    {travel.country && (
-                      <Box>
-                        {getCountryFlag(travel.country)} {travel.country}
-                      </Box>
-                    )}
-                    {travel.city && (
-                      <Box display="flex" alignItems="center">
-                        {travel.city}
-                        {travel.wikipediaLink && (
-                          <Link 
-                            href={travel.wikipediaLink} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            sx={{ ml: 0.5 }}
-                          >
-                            <LinkIcon fontSize="small" />
-                          </Link>
-                        )}
-                      </Box>
-                    )}
-                    {!travel.country && !travel.city && (travel.destination || 'N/A')}
+                    <Box>
+                      {getCountryFlag(travel.country)} {travel.country}
+                    </Box>
+                    <Box display="flex" alignItems="center">
+                      {travel.city}
+                      {travel.wikipediaLink && (
+                        <Link 
+                          href={travel.wikipediaLink} 
+                          target="_blank" 
+                          rel="noopener noreferrer" 
+                          sx={{ ml: 0.5 }}
+                        >
+                          <LinkIcon fontSize="small" />
+                        </Link>
+                      )}
+                    </Box>
                   </TableCell>
                   <TableCell>
                     {travel.currency && <Box>{travel.currency}</Box>}
@@ -350,7 +306,6 @@ function TravelList() {
                   </TableCell>
                   <TableCell>{formatDate(travel.startDate)}</TableCell>
                   <TableCell>{formatDate(travel.endDate)}</TableCell>
-                  <TableCell>{getGroupName(travel.travelGroupId)}</TableCell>
                   <TableCell align="right">
                     <IconButton size="small" color="primary" onClick={() => handleEdit(travel)}>
                       <EditIcon />
@@ -386,12 +341,26 @@ function TravelList() {
               options={countries}
               value={formData.country}
               onChange={(e, newValue) => setFormData({ ...formData, country: newValue || '' })}
+              renderOption={(props, option) => (
+                <Box component="li" {...props}>
+                  {getCountryFlag(option)} {option}
+                </Box>
+              )}
               renderInput={(params) => (
                 <TextField
                   {...params}
                   margin="dense"
                   label="Country"
                   fullWidth
+                  required
+                  InputProps={{
+                    ...params.InputProps,
+                    startAdornment: formData.country && (
+                      <Box sx={{ mr: 1, display: 'flex', alignItems: 'center' }}>
+                        {getCountryFlag(formData.country)}
+                      </Box>
+                    ),
+                  }}
                 />
               )}
               freeSolo
@@ -401,60 +370,33 @@ function TravelList() {
               label="City"
               type="text"
               fullWidth
+              required
               value={formData.city}
               onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-            />
-            <TextField
-              margin="dense"
-              label="Destination (legacy)"
-              type="text"
-              fullWidth
-              value={formData.destination}
-              onChange={(e) => setFormData({ ...formData, destination: e.target.value })}
-              helperText="Use Country and City fields above instead"
             />
             <TextField
               margin="dense"
               label="Start Date"
               type="date"
               fullWidth
+              required
               InputLabelProps={{ shrink: true }}
+              inputProps={{ min: new Date().toISOString().split('T')[0] }}
               value={formData.startDate}
               onChange={(e) => setFormData({ ...formData, startDate: e.target.value })}
+              helperText="Must be today or in the future"
             />
             <TextField
               margin="dense"
               label="End Date"
               type="date"
               fullWidth
+              required
               InputLabelProps={{ shrink: true }}
+              inputProps={{ min: new Date(Date.now() + 86400000).toISOString().split('T')[0] }}
               value={formData.endDate}
               onChange={(e) => setFormData({ ...formData, endDate: e.target.value })}
-            />
-            <TextField
-              margin="dense"
-              label="Travel Group"
-              select
-              fullWidth
-              value={formData.travelGroupId}
-              onChange={(e) => setFormData({ ...formData, travelGroupId: e.target.value })}
-            >
-              <MenuItem value="">Select a group (optional)</MenuItem>
-              {groups.map((group) => (
-                <MenuItem key={group.id} value={group.id}>
-                  {group.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <TextField
-              margin="dense"
-              label="Description"
-              type="text"
-              fullWidth
-              multiline
-              rows={3}
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              helperText="Must be at least one day in the future"
             />
           </DialogContent>
           <DialogActions>

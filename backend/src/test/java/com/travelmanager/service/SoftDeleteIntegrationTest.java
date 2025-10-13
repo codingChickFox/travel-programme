@@ -101,9 +101,9 @@ class SoftDeleteIntegrationTest {
         TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
         
         // Create a travel
-        TravelDTO travelDTO = new TravelDTO(null, "Trip to Paris", "Paris", 
+        TravelDTO travelDTO = new TravelDTO(null, "Trip to Paris", 
                 "France", "Paris", null, null, null,
-                LocalDate.now(), LocalDate.now().plusDays(7), "Vacation", group.getId());
+                LocalDate.now(), LocalDate.now().plusDays(7));
         TravelDTO created = travelService.createTravel(travelDTO);
         Long travelId = created.getId();
         
@@ -134,8 +134,8 @@ class SoftDeleteIntegrationTest {
         TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description");
         TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
         
-        TravelDTO travelDTO = new TravelDTO(null, "Trip", "Dest", "Country", "City", 
-                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7), "Desc", group.getId());
+        TravelDTO travelDTO = new TravelDTO(null, "Trip", "Country", "City", 
+                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7));
         TravelDTO travel = travelService.createTravel(travelDTO);
         
         // Create an expense
@@ -171,8 +171,8 @@ class SoftDeleteIntegrationTest {
         TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description");
         TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
         
-        TravelDTO travelDTO = new TravelDTO(null, "Trip", "Dest", "Country", "City", 
-                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7), "Desc", group.getId());
+        TravelDTO travelDTO = new TravelDTO(null, "Trip", "Country", "City", 
+                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7));
         TravelDTO travel = travelService.createTravel(travelDTO);
         
         // Create a traveler

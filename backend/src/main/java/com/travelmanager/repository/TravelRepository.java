@@ -15,7 +15,4 @@ public interface TravelRepository extends JpaRepository<Travel, Long> {
     
     @Query("SELECT t FROM Travel t WHERE t.id = :id AND t.deleted = false")
     Optional<Travel> findById(Long id);
-    
-    @Query("SELECT t FROM Travel t WHERE t.travelGroup.id = :travelGroupId AND t.deleted = false")
-    List<Travel> findByTravelGroupId(Long travelGroupId);
 }
