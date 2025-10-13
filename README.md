@@ -24,6 +24,7 @@ A comprehensive travel management application built with Java Spring Boot and Re
 
 ### Frontend
 - React 18
+- Create React App (react-scripts)
 - React Router
 - Axios
 - Modern CSS
