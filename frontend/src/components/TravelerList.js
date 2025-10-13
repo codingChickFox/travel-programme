@@ -175,11 +175,6 @@ function TravelerList() {
     });
   };
 
-  const getTravelName = (travelId) => {
-    const travel = travels.find(t => t.id === travelId);
-    return travel ? travel.name : 'N/A';
-  };
-
   if (loading) {
     return (
       <Box display="flex" justifyContent="center" alignItems="center" minHeight="200px">

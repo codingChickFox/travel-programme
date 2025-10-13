@@ -4,14 +4,12 @@ import {
   Typography,
   Button,
   Box,
-  Paper,
   CircularProgress,
   Alert,
   Card,
   CardContent,
   Grid,
   Chip,
-  Divider,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { getTravelDetail } from '../services/api';
@@ -26,6 +24,7 @@ function TravelDetail() {
 
   useEffect(() => {
     fetchTravelDetail();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   const fetchTravelDetail = async () => {
