@@ -25,16 +25,22 @@ import {
   CardActions,
   MenuItem,
   Grid,
+  Chip,
+  FormControl,
+  InputLabel,
+  Select,
+  OutlinedInput,
 } from '@mui/material';
 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-import { getTravelers, createTraveler, updateTraveler, deleteTraveler, getTravels } from '../services/api';
+import { getTravelers, createTraveler, updateTraveler, deleteTraveler, getTravels, getTravelGroups } from '../services/api';
 
 function TravelerList() {
   const [travelers, setTravelers] = useState([]);
   const [travels, setTravels] = useState([]);
+  const [groups, setGroups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -49,7 +55,10 @@ function TravelerList() {
     passportExpiry: '',
     idCardNumber: '',
     idCardExpiry: '',
-    travelId: ''
+    drivingLicenseNumber: '',
+    drivingLicenseExpiry: '',
+    travelId: '',
+    groupIds: []
   });
 
   const theme = useTheme();
@@ -58,6 +67,7 @@ function TravelerList() {
   useEffect(() => {
     fetchTravelers();
     fetchTravels();
+    fetchGroups();
   }, []);
 
   const fetchTravelers = async () => {
@@ -83,12 +93,22 @@ function TravelerList() {
     }
   };
 
+  const fetchGroups = async () => {
+    try {
+      const response = await getTravelGroups();
+      setGroups(response.data);
+    } catch (err) {
+      console.error('Failed to fetch groups', err);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       const data = {
         ...formData,
-        travelId: parseInt(formData.travelId)
+        travelId: formData.travelId ? parseInt(formData.travelId) : null,
+        groupIds: formData.groupIds || []
       };
       if (editingTraveler) {
         await updateTraveler(editingTraveler.id, data);
@@ -127,7 +147,10 @@ function TravelerList() {
       passportExpiry: traveler.passportExpiry || '',
       idCardNumber: traveler.idCardNumber || '',
       idCardExpiry: traveler.idCardExpiry || '',
-      travelId: traveler.travelId
+      drivingLicenseNumber: traveler.drivingLicenseNumber || '',
+      drivingLicenseExpiry: traveler.drivingLicenseExpiry || '',
+      travelId: traveler.travelId || '',
+      groupIds: traveler.groupIds || []
     });
     setShowModal(true);
   };
@@ -145,7 +168,10 @@ function TravelerList() {
       passportExpiry: '',
       idCardNumber: '',
       idCardExpiry: '',
-      travelId: ''
+      drivingLicenseNumber: '',
+      drivingLicenseExpiry: '',
+      travelId: '',
+      groupIds: []
     });
   };
 
@@ -205,9 +231,21 @@ function TravelerList() {
                   <Typography variant="body2" color="text.secondary">
                     <strong>Phone:</strong> {traveler.phone || 'N/A'}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    <strong>Travel:</strong> {getTravelName(traveler.travelId)}
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    <strong>Groups:</strong>
                   </Typography>
+                  {traveler.groupIds && traveler.groupIds.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+                      {traveler.groupIds.map((groupId) => {
+                        const group = groups.find(g => g.id === groupId);
+                        return <Chip key={groupId} label={group ? group.name : groupId} size="small" />;
+                      })}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      None
+                    </Typography>
+                  )}
                 </CardContent>
                 <CardActions>
                   <IconButton size="small" color="primary" onClick={() => handleEdit(traveler)}>
@@ -230,7 +268,7 @@ function TravelerList() {
                 <TableCell>Name</TableCell>
                 <TableCell>Email</TableCell>
                 <TableCell>Phone</TableCell>
-                <TableCell>Travel</TableCell>
+                <TableCell>Groups</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -241,7 +279,18 @@ function TravelerList() {
                   <TableCell>{traveler.firstName} {traveler.lastName}</TableCell>
                   <TableCell>{traveler.email}</TableCell>
                   <TableCell>{traveler.phone || 'N/A'}</TableCell>
-                  <TableCell>{getTravelName(traveler.travelId)}</TableCell>
+                  <TableCell>
+                    {traveler.groupIds && traveler.groupIds.length > 0 ? (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {traveler.groupIds.map((groupId) => {
+                          const group = groups.find(g => g.id === groupId);
+                          return <Chip key={groupId} label={group ? group.name : groupId} size="small" />;
+                        })}
+                      </Box>
+                    ) : (
+                      'None'
+                    )}
+                  </TableCell>
                   <TableCell align="right">
                     <IconButton size="small" color="primary" onClick={() => handleEdit(traveler)}>
                       <EditIcon />
@@ -361,17 +410,62 @@ function TravelerList() {
                   onChange={(e) => setFormData({ ...formData, idCardExpiry: e.target.value })}
                 />
               </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="Driving License Number"
+                  type="text"
+                  fullWidth
+                  value={formData.drivingLicenseNumber}
+                  onChange={(e) => setFormData({ ...formData, drivingLicenseNumber: e.target.value })}
+                />
+              </Grid>
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  margin="dense"
+                  label="Driving License Expiry"
+                  type="date"
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                  value={formData.drivingLicenseExpiry}
+                  onChange={(e) => setFormData({ ...formData, drivingLicenseExpiry: e.target.value })}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <FormControl fullWidth margin="dense">
+                  <InputLabel>Groups</InputLabel>
+                  <Select
+                    multiple
+                    value={formData.groupIds}
+                    onChange={(e) => setFormData({ ...formData, groupIds: e.target.value })}
+                    input={<OutlinedInput label="Groups" />}
+                    renderValue={(selected) => (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {selected.map((value) => {
+                          const group = groups.find(g => g.id === value);
+                          return <Chip key={value} label={group ? group.name : value} />;
+                        })}
+                      </Box>
+                    )}
+                  >
+                    {groups.map((group) => (
+                      <MenuItem key={group.id} value={group.id}>
+                        {group.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
+              </Grid>
               <Grid item xs={12}>
                 <TextField
                   margin="dense"
-                  label="Travel"
+                  label="Travel (Optional)"
                   select
                   fullWidth
-                  required
                   value={formData.travelId}
                   onChange={(e) => setFormData({ ...formData, travelId: e.target.value })}
                 >
-                  <MenuItem value="">Select a travel</MenuItem>
+                  <MenuItem value="">None</MenuItem>
                   {travels.map((travel) => (
                     <MenuItem key={travel.id} value={travel.id}>
                       {travel.name}
