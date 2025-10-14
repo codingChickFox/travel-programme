@@ -12,6 +12,7 @@ A comprehensive travel management application built with Java Spring Boot and Re
 - **Authentication**: Keycloak integration ready with Google authentication support (configurable)
 - **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [docs/ENCRYPTION.md](docs/ENCRYPTION.md))
 - **🔐 Role-Based Access Control**: Admin and User roles with fine-grained permissions (see [docs/ROLES_AND_ACCESS.md](docs/ROLES_AND_ACCESS.md))
+- **🐋 Docker Deployment**: Automated Docker image builds on merge to main branch with configurable settings (see [docs/BUILD_PIPELINE.md](docs/BUILD_PIPELINE.md))
 
 ## Technology Stack
 
