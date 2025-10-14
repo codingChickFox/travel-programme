@@ -171,9 +171,10 @@ Comprehensive documentation is available in the [`docs/`](docs/) folder:
 - **[Travel Info Implementation](docs/TRAVEL_INFO_IMPLEMENTATION.md)** - Travel information feature details
 - **[Flight Cost Feature](docs/FLIGHT_COST_FEATURE.md)** - Flight cost management with automatic split distribution
 
-### Testing
+### Testing & CI/CD
 - **[Backend Tests](backend/TEST_DOCUMENTATION.md)** - Backend testing documentation (unit, integration, E2E)
 - **[Frontend Tests](frontend/CYPRESS_TESTING.md)** - Cypress E2E testing documentation
+- **[CI/CD Pipeline](docs/CI_CD_PIPELINE.md)** - GitHub Actions pipeline for PR validation
 
 ## Development
 
