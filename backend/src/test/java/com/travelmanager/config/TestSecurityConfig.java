@@ -11,7 +11,6 @@ import org.springframework.security.web.SecurityFilterChain;
  * Test security configuration that disables authentication for tests.
  */
 @TestConfiguration
-@EnableWebSecurity
 public class TestSecurityConfig {
 
     @Bean

@@ -35,7 +35,6 @@ public class TravelService {
     private final WikipediaService wikipediaService;
     private final CountryInfoService countryInfoService;
     private final AuthorizationService authorizationService;
-    private final UserService userService;
     private final TravelMapper travelMapper;
     private final TravelGroupMapper travelGroupMapper;
     private final TravelerMapper travelerMapper;
