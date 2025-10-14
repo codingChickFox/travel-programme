@@ -96,11 +96,7 @@ class SoftDeleteIntegrationTest {
     }
 
     @Test
-    void deleteTravel_ShouldSoftDelete_AndNotAppearInGetRequests() {
-        // Create a travel group first
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description", null, null);
-        TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
-        
+    void deleteTravel_ShouldSoftDelete_AndNotAppearInGetRequests() {        
         // Create a travel
         TravelDTO travelDTO = new TravelDTO(null, "Trip to Paris", 
                 "France", "Paris", null, null, null,
@@ -131,10 +127,6 @@ class SoftDeleteIntegrationTest {
 
     @Test
     void deleteExpense_ShouldSoftDelete_AndNotAppearInGetRequests() {
-        // Create a travel group and travel
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description", null, null);
-        TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
-        
         TravelDTO travelDTO = new TravelDTO(null, "Trip", "Country", "City", 
                 null, null, null, LocalDate.now(), LocalDate.now().plusDays(7), null, null);
         TravelDTO travel = travelService.createTravel(travelDTO);
@@ -168,10 +160,6 @@ class SoftDeleteIntegrationTest {
 
     @Test
     void deleteTraveler_ShouldSoftDelete_AndNotAppearInGetRequests() {
-        // Create a travel group and travel
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description", null, null);
-        TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
-        
         TravelDTO travelDTO = new TravelDTO(null, "Trip", "Country", "City", 
                 null, null, null, LocalDate.now(), LocalDate.now().plusDays(7), null, null);
         TravelDTO travel = travelService.createTravel(travelDTO);
