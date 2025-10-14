@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 11
+      author: copilot
+      changes:
+        - addColumn:
+            tableName: travelers
+            columns:
+              - column:
+                  name: driving_license_number
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: driving_license_expiry
+                  type: DATE
+                  constraints:
+                    nullable: true

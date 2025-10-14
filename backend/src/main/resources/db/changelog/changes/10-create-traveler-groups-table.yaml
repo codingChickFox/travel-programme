@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 10
+      author: copilot
+      changes:
+        - createTable:
+            tableName: traveler_groups
+            columns:
+              - column:
+                  name: traveler_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: travel_group_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+        - addPrimaryKey:
+            tableName: traveler_groups
+            columnNames: traveler_id, travel_group_id
+            constraintName: pk_traveler_groups
+        - addForeignKeyConstraint:
+            baseTableName: traveler_groups
+            baseColumnNames: traveler_id
+            constraintName: fk_traveler_groups_traveler
+            referencedTableName: travelers
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: traveler_groups
+            baseColumnNames: travel_group_id
+            constraintName: fk_traveler_groups_group
+            referencedTableName: travel_groups
+            referencedColumnNames: id
+            onDelete: CASCADE

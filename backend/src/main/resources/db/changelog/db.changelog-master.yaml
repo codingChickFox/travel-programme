@@ -15,3 +15,9 @@ databaseChangeLog:
       file: db/changelog/changes/07-remove-legacy-travel-fields.yaml
   - include:
       file: db/changelog/changes/08-add-flight-cost-fields.yaml
+  - include:
+      file: db/changelog/changes/09-create-travel-travel-groups-table.yaml
+  - include:
+      file: db/changelog/changes/10-create-traveler-groups-table.yaml
+  - include:
+      file: db/changelog/changes/11-add-driving-license-expiry-column.yaml

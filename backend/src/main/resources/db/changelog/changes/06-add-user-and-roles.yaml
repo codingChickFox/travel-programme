@@ -1,6 +1,6 @@
 databaseChangeLog:
   - changeSet:
-      id: 06-create-users-table
+      id: 6
       author: copilot
       changes:
         - createTable:
@@ -44,11 +44,6 @@ databaseChangeLog:
               - column:
                   name: updated_at
                   type: timestamp
-
-  - changeSet:
-      id: 06-add-user-id-to-travelers
-      author: copilot
-      changes:
         - addColumn:
             tableName: travelers
             columns:
@@ -61,11 +56,6 @@ databaseChangeLog:
             constraintName: fk_travelers_user_id
             referencedTableName: users
             referencedColumnNames: id
-
-  - changeSet:
-      id: 06-add-indexes-for-users
-      author: copilot
-      changes:
         - createIndex:
             tableName: users
             indexName: idx_users_keycloak_id
