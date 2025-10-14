@@ -8,6 +8,7 @@ A comprehensive travel management application built with Java Spring Boot and Re
 - **Travels**: Create and manage travel plans with destinations and dates
 - **Travelers**: Track personal information including email, phone, date of birth, passport, and ID card details
 - **Expenses**: Manage travel expenses by category (flight, hotel, car rental, food, etc.) and split costs among travelers
+- **✈️ Flight Cost Management**: Add flight costs with automatic split distribution among travelers, support for manual overrides, and auto-adjustment (see [docs/FLIGHT_COST_FEATURE.md](docs/FLIGHT_COST_FEATURE.md))
 - **Authentication**: Keycloak integration ready with Google authentication support (configurable)
 - **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [docs/ENCRYPTION.md](docs/ENCRYPTION.md))
 - **🔐 Role-Based Access Control**: Admin and User roles with fine-grained permissions (see [docs/ROLES_AND_ACCESS.md](docs/ROLES_AND_ACCESS.md))
@@ -168,6 +169,7 @@ Comprehensive documentation is available in the [`docs/`](docs/) folder:
 - **[Quality & Security Implementation](docs/QUALITY_SECURITY_IMPLEMENTATION.md)** - Code quality and security measures
 - **[Travel Form Changes](docs/TRAVEL_FORM_CHANGES.md)** - Travel form implementation details
 - **[Travel Info Implementation](docs/TRAVEL_INFO_IMPLEMENTATION.md)** - Travel information feature details
+- **[Flight Cost Feature](docs/FLIGHT_COST_FEATURE.md)** - Flight cost management with automatic split distribution
 
 ### Testing
 - **[Backend Tests](backend/TEST_DOCUMENTATION.md)** - Backend testing documentation (unit, integration, E2E)

@@ -1,0 +1,60 @@
+databaseChangeLog:
+  - changeSet:
+      id: 8
+      author: copilot
+      changes:
+        # Add flight-specific fields to expenses table
+        - addColumn:
+            tableName: expenses
+            columns:
+              - column:
+                  name: booking_reference
+                  type: varchar(100)
+              - column:
+                  name: flight_company
+                  type: varchar(255)
+        
+        # Add manual_override flag to expense_splits table
+        - addColumn:
+            tableName: expense_splits
+            columns:
+              - column:
+                  name: manual_override
+                  type: boolean
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+        
+        # Add travel_group_id to expenses for group expenses
+        - addColumn:
+            tableName: expenses
+            columns:
+              - column:
+                  name: travel_group_id
+                  type: bigint
+        
+        # Add foreign key constraint for travel_group_id
+        - addForeignKeyConstraint:
+            baseTableName: expenses
+            baseColumnNames: travel_group_id
+            referencedTableName: travel_groups
+            referencedColumnNames: id
+            constraintName: fk_expenses_travel_group
+            onDelete: SET NULL
+      
+      rollback:
+        - dropForeignKeyConstraint:
+            baseTableName: expenses
+            constraintName: fk_expenses_travel_group
+        - dropColumn:
+            tableName: expenses
+            columnName: travel_group_id
+        - dropColumn:
+            tableName: expense_splits
+            columnName: manual_override
+        - dropColumn:
+            tableName: expenses
+            columnName: flight_company
+        - dropColumn:
+            tableName: expenses
+            columnName: booking_reference

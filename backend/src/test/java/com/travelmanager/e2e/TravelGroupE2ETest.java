@@ -40,7 +40,7 @@ class TravelGroupE2ETest {
     @Test
     void fullCRUDWorkflow_ShouldCompleteSuccessfully() {
         // 1. Create a new travel group
-        TravelGroupDTO newGroup = new TravelGroupDTO(null, "Family Vacation", "Summer trip to Italy");
+        TravelGroupDTO newGroup = new TravelGroupDTO(null, "Family Vacation", "Summer trip to Italy", null, null);
         
         Integer createdId = given()
                 .contentType(ContentType.JSON)
@@ -76,7 +76,7 @@ class TravelGroupE2ETest {
 
         // 4. Update the travel group
         TravelGroupDTO updateDTO = new TravelGroupDTO(createdId.longValue(), 
-                "Family Vacation Updated", "Summer trip to Italy and France");
+                "Family Vacation Updated", "Summer trip to Italy and France", null, null);
         
         given()
                 .contentType(ContentType.JSON)
@@ -116,7 +116,7 @@ class TravelGroupE2ETest {
     @Test
     void createMultipleTravelGroups_ShouldSucceed() {
         // Create first group
-        TravelGroupDTO group1 = new TravelGroupDTO(null, "Friends Trip", "Weekend getaway");
+        TravelGroupDTO group1 = new TravelGroupDTO(null, "Friends Trip", "Weekend getaway", null, null);
         
         Integer id1 = given()
                 .contentType(ContentType.JSON)
@@ -130,7 +130,7 @@ class TravelGroupE2ETest {
                 .path("id");
 
         // Create second group
-        TravelGroupDTO group2 = new TravelGroupDTO(null, "Business Trip", "Conference in Berlin");
+        TravelGroupDTO group2 = new TravelGroupDTO(null, "Business Trip", "Conference in Berlin", null, null);
         
         Integer id2 = given()
                 .contentType(ContentType.JSON)
@@ -165,7 +165,7 @@ class TravelGroupE2ETest {
 
     @Test
     void createTravelGroupWithMinimalData_ShouldSucceed() {
-        TravelGroupDTO minimalGroup = new TravelGroupDTO(null, "Minimal Group", null);
+        TravelGroupDTO minimalGroup = new TravelGroupDTO(null, "Minimal Group", null, null, null);
         
         given()
                 .contentType(ContentType.JSON)

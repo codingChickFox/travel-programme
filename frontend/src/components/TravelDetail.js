@@ -12,8 +12,10 @@ import {
   Chip,
 } from '@mui/material';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import { getTravelDetail } from '../services/api';
+import FlightIcon from '@mui/icons-material/Flight';
+import { getTravelDetail, getTravelGroups, getTravelers } from '../services/api';
 import { formatDate } from '../utils/formatters';
+import FlightCostModal from './FlightCostModal';
 
 function TravelDetail() {
   const { id } = useParams();
@@ -21,9 +23,14 @@ function TravelDetail() {
   const [travel, setTravel] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [showFlightCostModal, setShowFlightCostModal] = useState(false);
+  const [travelGroups, setTravelGroups] = useState([]);
+  const [travelers, setTravelers] = useState([]);
 
   useEffect(() => {
     fetchTravelDetail();
+    fetchTravelGroups();
+    fetchTravelers();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
@@ -39,6 +46,29 @@ function TravelDetail() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const fetchTravelGroups = async () => {
+    try {
+      const response = await getTravelGroups();
+      setTravelGroups(response.data);
+    } catch (err) {
+      console.error('Failed to fetch travel groups:', err);
+    }
+  };
+
+  const fetchTravelers = async () => {
+    try {
+      const response = await getTravelers();
+      setTravelers(response.data);
+    } catch (err) {
+      console.error('Failed to fetch travelers:', err);
+    }
+  };
+
+  const handleFlightCostSuccess = () => {
+    // Refresh travel details after adding flight cost
+    fetchTravelDetail();
   };
 
   if (loading) {
@@ -71,13 +101,23 @@ function TravelDetail() {
         <Typography variant="h4" component="h1">
           {travel.name}
         </Typography>
-        <Button
-          variant="outlined"
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate('/travels')}
-        >
-          Back
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<FlightIcon />}
+            onClick={() => setShowFlightCostModal(true)}
+          >
+            Add Flight Cost
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<ArrowBackIcon />}
+            onClick={() => navigate('/travels')}
+          >
+            Back
+          </Button>
+        </Box>
       </Box>
 
       <Grid container spacing={3}>
@@ -188,6 +228,15 @@ function TravelDetail() {
           </Card>
         </Grid>
       </Grid>
+
+      <FlightCostModal
+        open={showFlightCostModal}
+        onClose={() => setShowFlightCostModal(false)}
+        travelId={parseInt(id)}
+        travelGroups={travelGroups}
+        travelers={travelers}
+        onSuccess={handleFlightCostSuccess}
+      />
     </Box>
   );
 }

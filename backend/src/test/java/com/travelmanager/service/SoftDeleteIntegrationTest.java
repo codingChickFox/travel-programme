@@ -68,7 +68,7 @@ class SoftDeleteIntegrationTest {
     @Test
     void deleteTravelGroup_ShouldSoftDelete_AndNotAppearInGetRequests() {
         // Create a travel group
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Test Group", "Test Description");
+        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Test Group", "Test Description", null, null);
         TravelGroupDTO created = travelGroupService.createTravelGroup(groupDTO);
         Long groupId = created.getId();
         
@@ -97,13 +97,13 @@ class SoftDeleteIntegrationTest {
     @Test
     void deleteTravel_ShouldSoftDelete_AndNotAppearInGetRequests() {
         // Create a travel group first
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description");
+        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description", null, null);
         TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
         
         // Create a travel
         TravelDTO travelDTO = new TravelDTO(null, "Trip to Paris", 
                 "France", "Paris", null, null, null,
-                LocalDate.now(), LocalDate.now().plusDays(7));
+                LocalDate.now(), LocalDate.now().plusDays(7), null, null);
         TravelDTO created = travelService.createTravel(travelDTO);
         Long travelId = created.getId();
         
@@ -131,16 +131,16 @@ class SoftDeleteIntegrationTest {
     @Test
     void deleteExpense_ShouldSoftDelete_AndNotAppearInGetRequests() {
         // Create a travel group and travel
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description");
+        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description", null, null);
         TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
         
         TravelDTO travelDTO = new TravelDTO(null, "Trip", "Country", "City", 
-                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7));
+                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7), null, null);
         TravelDTO travel = travelService.createTravel(travelDTO);
         
         // Create an expense
         ExpenseDTO expenseDTO = new ExpenseDTO(null, "Hotel", new BigDecimal("100.00"), 
-                "Accommodation", LocalDate.now(), travel.getId());
+                "Accommodation", LocalDate.now(), null, null, travel.getId(), null);
         ExpenseDTO created = expenseService.createExpense(expenseDTO);
         Long expenseId = created.getId();
         
@@ -168,17 +168,17 @@ class SoftDeleteIntegrationTest {
     @Test
     void deleteTraveler_ShouldSoftDelete_AndNotAppearInGetRequests() {
         // Create a travel group and travel
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description");
+        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Travel Group", "Description", null, null);
         TravelGroupDTO group = travelGroupService.createTravelGroup(groupDTO);
         
         TravelDTO travelDTO = new TravelDTO(null, "Trip", "Country", "City", 
-                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7));
+                null, null, null, LocalDate.now(), LocalDate.now().plusDays(7), null, null);
         TravelDTO travel = travelService.createTravel(travelDTO);
         
         // Create a traveler
         TravelerDTO travelerDTO = new TravelerDTO(null, "John", "Doe", "john@example.com", 
                 "1234567890", LocalDate.of(1990, 1, 1), "ABC123", LocalDate.of(2030, 1, 1),
-                "ID123", LocalDate.of(2030, 1, 1), travel.getId(), null);
+                "ID123", LocalDate.of(2030, 1, 1), null, null, travel.getId(), null, null);
         TravelerDTO created = travelerService.createTraveler(travelerDTO);
         Long travelerId = created.getId();
         
@@ -206,7 +206,7 @@ class SoftDeleteIntegrationTest {
     @Test
     void deletedRecord_ShouldHaveDeletedFlagSet_InDatabase() {
         // Create a travel group
-        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Test Group", "Test Description");
+        TravelGroupDTO groupDTO = new TravelGroupDTO(null, "Test Group", "Test Description", null, null);
         TravelGroupDTO created = travelGroupService.createTravelGroup(groupDTO);
         Long groupId = created.getId();
         

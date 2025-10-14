@@ -113,7 +113,7 @@ class TravelGroupControllerIntegrationTest {
     @Test
     void createTravelGroup_ShouldCreateAndReturnGroup() throws Exception {
         // Given
-        TravelGroupDTO newGroup = new TravelGroupDTO(null, "New Trip", "New Description");
+        TravelGroupDTO newGroup = new TravelGroupDTO(null, "New Trip", "New Description", null, null);
         String requestBody = objectMapper.writeValueAsString(newGroup);
 
         // When & Then
@@ -136,7 +136,7 @@ class TravelGroupControllerIntegrationTest {
         TravelGroup savedGroup = travelGroupRepository.save(group);
 
         TravelGroupDTO updateDTO = new TravelGroupDTO(
-                savedGroup.getId(), "Updated Name", "Updated Description");
+                savedGroup.getId(), "Updated Name", "Updated Description", null, null);
         String requestBody = objectMapper.writeValueAsString(updateDTO);
 
         // When & Then

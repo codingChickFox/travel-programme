@@ -45,4 +45,9 @@ export const getExpenseSplits = (expenseId) => api.get(`/expenses/${expenseId}/s
 export const getTravelerExpenseSplits = (travelerId) => api.get(`/expenses/splits/traveler/${travelerId}`);
 export const createExpenseSplit = (data) => api.post('/expenses/splits', data);
 
+// Flight Costs
+export const createFlightCost = (data) => api.post('/expenses/flight-costs', data);
+export const updateFlightCostSplits = (expenseId, data) => api.put(`/expenses/flight-costs/${expenseId}/splits`, data);
+export const getFlightCost = (expenseId) => api.get(`/expenses/flight-costs/${expenseId}`);
+
 export default api;

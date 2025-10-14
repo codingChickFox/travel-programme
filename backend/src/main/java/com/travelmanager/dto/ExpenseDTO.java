@@ -16,5 +16,8 @@ public class ExpenseDTO {
     private BigDecimal amount;
     private String category;
     private LocalDate expenseDate;
+    private String bookingReference;
+    private String flightCompany;
     private Long travelId;
+    private Long travelGroupId;
 }
