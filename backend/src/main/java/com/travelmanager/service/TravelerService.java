@@ -31,7 +31,6 @@ public class TravelerService {
     private final UserRepository userRepository;
     private final TravelGroupRepository travelGroupRepository;
     private final AuthorizationService authorizationService;
-    private final UserService userService;
     private final TravelerMapper travelerMapper;
     
     @Transactional(readOnly = true)

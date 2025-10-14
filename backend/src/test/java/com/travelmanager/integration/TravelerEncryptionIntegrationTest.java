@@ -1,5 +1,6 @@
 package com.travelmanager.integration;
 
+import com.travelmanager.config.TestSecurityConfig;
 import com.travelmanager.entity.Travel;
 import com.travelmanager.entity.TravelGroup;
 import com.travelmanager.entity.Traveler;
@@ -9,6 +10,7 @@ import com.travelmanager.repository.TravelerRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,11 +24,13 @@ import static org.junit.jupiter.api.Assertions.*;
  * and decrypted properly when retrieved through JPA.
  */
 @SpringBootTest
+@Import({TestSecurityConfig.class, com.travelmanager.config.TestAuthorizationConfig.class})
 @TestPropertySource(properties = {
     "spring.datasource.url=jdbc:h2:mem:testdb",
     "spring.datasource.driver-class-name=org.h2.Driver",
-    "spring.jpa.hibernate.ddl-auto=validate",
-    "encryption.secret.key=testEncryptionKeyForIntegrationTest"
+    "spring.jpa.hibernate.ddl-auto=create-drop",
+    "encryption.secret.key=testEncryptionKeyForIntegrationTest",
+    "spring.profiles.active=test"
 })
 @Transactional
 class TravelerEncryptionIntegrationTest {

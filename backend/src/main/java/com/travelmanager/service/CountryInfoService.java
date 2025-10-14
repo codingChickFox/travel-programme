@@ -63,7 +63,7 @@ public class CountryInfoService {
             JsonNode currencies = country.get("currencies");
             if (currencies != null && currencies.isObject()) {
                 // Get the first currency
-                JsonNode firstCurrency = currencies.fields().next().getValue();
+                JsonNode firstCurrency = currencies.properties().iterator().next().getValue();
                 String name = firstCurrency.get("name").asText();
                 String symbol = firstCurrency.has("symbol") ? firstCurrency.get("symbol").asText() : "";
                 return symbol.isEmpty() ? name : name + " (" + symbol + ")";
@@ -79,7 +79,7 @@ public class CountryInfoService {
             JsonNode languages = country.get("languages");
             if (languages != null && languages.isObject()) {
                 // Get the first language
-                return languages.fields().next().getValue().asText();
+                return languages.properties().iterator().next().getValue().asText();
             }
         } catch (Exception e) {
             System.err.println("Error extracting language: " + e.getMessage());
