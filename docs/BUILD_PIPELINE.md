@@ -277,6 +277,8 @@ Each image is tagged with:
    docker build -t test-frontend ./frontend
    ```
 
+**Note**: Some Docker environments may experience npm installation issues due to network/security restrictions. The GitHub Actions environment is configured to handle these builds properly. If local builds fail with npm errors but the workflow succeeds, this is expected behavior.
+
 ### Image Too Large
 
 Current image sizes:

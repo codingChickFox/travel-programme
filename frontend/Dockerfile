@@ -1,12 +1,13 @@
 # Build stage
-FROM node:18-alpine AS build
+FROM node:20 AS build
 WORKDIR /app
 
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm install --legacy-peer-deps --ignore-scripts
+# Install dependencies  
+# Note: Using --omit=dev skips devDependencies like Cypress which aren't needed for build
+RUN npm ci --legacy-peer-deps --omit=dev 2>&1 || npm install --legacy-peer-deps --omit=dev 2>&1
 
 # Copy source code
 COPY . .
