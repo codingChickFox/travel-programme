@@ -8,8 +8,8 @@ describe('Formatters', () => {
   describe('formatCurrency', () => {
     it('should format currency in Euros with pt-PT locale', () => {
       // Intl.NumberFormat uses non-breaking space (U+00A0) before the euro symbol
-      expect(formatCurrency(100.50)).toMatch(/100,50\s€/);
-      expect(formatCurrency(1234.56)).toMatch(/1234,56\s€/);
+      expect(formatCurrency(100.50)).toMatch(/100,50\u00A0€/);
+      expect(formatCurrency(1234.56)).toMatch(/1234,56\u00A0€/);
     });
 
     it('should handle large numbers', () => {
