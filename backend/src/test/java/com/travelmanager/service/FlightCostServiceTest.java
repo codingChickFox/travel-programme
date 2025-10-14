@@ -165,8 +165,6 @@ class FlightCostServiceTest {
         assertNotNull(result);
         assertEquals(3, result.getTravelerSplits().size());
         
-        // Each traveler should get 150.00
-        BigDecimal expectedAmount = new BigDecimal("150.00");
         for (FlightCostDTO.TravelerSplitDTO split : result.getTravelerSplits()) {
             assertNotNull(split.getAmount());
             assertFalse(split.getManualOverride());

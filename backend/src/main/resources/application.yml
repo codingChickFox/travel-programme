@@ -9,13 +9,8 @@ spring:
     driver-class-name: org.postgresql.Driver
   
   jpa:
-    hibernate:
-      ddl-auto: validate
     show-sql: false
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        format_sql: true
+
   
   liquibase:
     change-log: classpath:db/changelog/db.changelog-master.yaml
@@ -35,8 +30,8 @@ server:
 
 logging:
   level:
-    com.travelmanager: DEBUG
-    org.springframework.security: DEBUG
+    com.travelmanager: info
+    org.springframework.security: info
 
 # Encryption configuration
 # IMPORTANT: In production, set encryption.secret.key via environment variable
