@@ -59,6 +59,8 @@ Set these via GitHub Secrets for secure values:
 
 See `.env.example` files in backend and frontend directories for reference values.
 
+**Setup Guide**: See [docs/GITHUB_SECRETS_SETUP.md](../../docs/GITHUB_SECRETS_SETUP.md) for detailed instructions on configuring GitHub Secrets.
+
 ## Adding Container Registry
 
 To push images to a container registry (GitHub Container Registry, Docker Hub, AWS ECR, etc.):

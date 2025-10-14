@@ -325,6 +325,7 @@ The `docker-compose.prod.yml` includes health checks for all services:
 
 ## Related Documentation
 
+- [GitHub Secrets Setup Guide](GITHUB_SECRETS_SETUP.md) - Configure secrets for deployment
 - [Dockerfile Best Practices](https://docs.docker.com/develop/develop-images/dockerfile_best-practices/)
 - [GitHub Actions Documentation](https://docs.github.com/en/actions)
 - [Docker Compose Documentation](https://docs.docker.com/compose/)
