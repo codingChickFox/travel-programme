@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:8081/api';
+// Get API URL from runtime config (set at container startup) or fallback to localhost
+const API_BASE_URL = window._env_?.REACT_APP_API_URL || 'http://localhost:8081/api';
 
 const api = axios.create({
   baseURL: API_BASE_URL,
