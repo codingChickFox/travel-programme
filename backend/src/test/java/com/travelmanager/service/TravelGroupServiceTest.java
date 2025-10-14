@@ -48,7 +48,7 @@ class TravelGroupServiceTest {
         testGroup.setName("Family Trip");
         testGroup.setDescription("Annual family vacation");
 
-        testGroupDTO = new TravelGroupDTO(1L, "Family Trip", "Annual family vacation");
+        testGroupDTO = new TravelGroupDTO(1L, "Family Trip", "Annual family vacation", null, null);
     }
 
     @Test
@@ -59,7 +59,7 @@ class TravelGroupServiceTest {
         group2.setName("Friends Trip");
         group2.setDescription("Weekend with friends");
         
-        TravelGroupDTO groupDTO2 = new TravelGroupDTO(2L, "Friends Trip", "Weekend with friends");
+        TravelGroupDTO groupDTO2 = new TravelGroupDTO(2L, "Friends Trip", "Weekend with friends", null, null);
 
         when(travelGroupRepository.findAll()).thenReturn(Arrays.asList(testGroup, group2));
         when(travelGroupMapper.toDto(testGroup)).thenReturn(testGroupDTO);
@@ -110,7 +110,7 @@ class TravelGroupServiceTest {
     @Test
     void createTravelGroup_ShouldSaveAndReturnNewGroup() {
         // Given
-        TravelGroupDTO newGroupDTO = new TravelGroupDTO(null, "New Trip", "New description");
+        TravelGroupDTO newGroupDTO = new TravelGroupDTO(null, "New Trip", "New description", null, null);
         TravelGroup newGroup = new TravelGroup();
         newGroup.setName("New Trip");
         newGroup.setDescription("New description");
@@ -120,7 +120,7 @@ class TravelGroupServiceTest {
         savedGroup.setName("New Trip");
         savedGroup.setDescription("New description");
         
-        TravelGroupDTO savedGroupDTO = new TravelGroupDTO(3L, "New Trip", "New description");
+        TravelGroupDTO savedGroupDTO = new TravelGroupDTO(3L, "New Trip", "New description", null, null);
 
         when(travelGroupMapper.toEntity(newGroupDTO)).thenReturn(newGroup);
         when(travelGroupRepository.save(any(TravelGroup.class))).thenReturn(savedGroup);
@@ -142,13 +142,13 @@ class TravelGroupServiceTest {
     @Test
     void updateTravelGroup_WhenExists_ShouldUpdateAndReturn() {
         // Given
-        TravelGroupDTO updateDTO = new TravelGroupDTO(1L, "Updated Trip", "Updated description");
+        TravelGroupDTO updateDTO = new TravelGroupDTO(1L, "Updated Trip", "Updated description", null, null);
         TravelGroup updatedGroup = new TravelGroup();
         updatedGroup.setId(1L);
         updatedGroup.setName("Updated Trip");
         updatedGroup.setDescription("Updated description");
         
-        TravelGroupDTO updatedGroupDTO = new TravelGroupDTO(1L, "Updated Trip", "Updated description");
+        TravelGroupDTO updatedGroupDTO = new TravelGroupDTO(1L, "Updated Trip", "Updated description", null, null);
 
         when(travelGroupRepository.findById(1L)).thenReturn(Optional.of(testGroup));
         when(travelGroupRepository.save(any(TravelGroup.class))).thenReturn(updatedGroup);
@@ -169,7 +169,7 @@ class TravelGroupServiceTest {
     @Test
     void updateTravelGroup_WhenNotExists_ShouldThrowException() {
         // Given
-        TravelGroupDTO updateDTO = new TravelGroupDTO(99L, "Updated Trip", "Updated description");
+        TravelGroupDTO updateDTO = new TravelGroupDTO(99L, "Updated Trip", "Updated description", null, null);
         when(travelGroupRepository.findById(99L)).thenReturn(Optional.empty());
 
         // When & Then
