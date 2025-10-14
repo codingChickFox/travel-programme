@@ -10,9 +10,11 @@ import org.mapstruct.MappingConstants;
 public interface ExpenseMapper {
     
     @Mapping(source = "travel.id", target = "travelId")
+    @Mapping(source = "travelGroup.id", target = "travelGroupId")
     ExpenseDTO toDto(Expense expense);
     
     @Mapping(target = "travel", ignore = true)
+    @Mapping(target = "travelGroup", ignore = true)
     @Mapping(target = "expenseSplits", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "updatedAt", ignore = true)

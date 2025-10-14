@@ -14,4 +14,5 @@ public class ExpenseSplitDTO {
     private Long expenseId;
     private Long travelerId;
     private BigDecimal amount;
+    private Boolean manualOverride;
 }

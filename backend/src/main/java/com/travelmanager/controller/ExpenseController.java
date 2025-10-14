@@ -2,6 +2,7 @@ package com.travelmanager.controller;
 
 import com.travelmanager.dto.ExpenseDTO;
 import com.travelmanager.dto.ExpenseSplitDTO;
+import com.travelmanager.dto.FlightCostDTO;
 import com.travelmanager.service.ExpenseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -115,5 +116,40 @@ public class ExpenseController {
     public ResponseEntity<List<ExpenseSplitDTO>> getTravelerExpenseSplits(
             @Parameter(description = "ID of the traveler to get splits for") @PathVariable Long travelerId) {
         return ResponseEntity.ok(expenseService.getExpenseSplitsByTravelerId(travelerId));
+    }
+    
+    @Operation(summary = "Create a flight cost", description = "Create a flight expense with automatic split distribution among travelers or group members")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Flight cost created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input data")
+    })
+    @PostMapping("/flight-costs")
+    public ResponseEntity<FlightCostDTO> createFlightCost(
+            @Parameter(description = "Flight cost details") @RequestBody FlightCostDTO dto) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(expenseService.createFlightCost(dto));
+    }
+    
+    @Operation(summary = "Update flight cost splits", description = "Update the cost splits for a flight expense, handling manual overrides and auto-adjustment")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Flight cost splits updated successfully"),
+            @ApiResponse(responseCode = "404", description = "Flight cost not found")
+    })
+    @PutMapping("/flight-costs/{expenseId}/splits")
+    public ResponseEntity<FlightCostDTO> updateFlightCostSplits(
+            @Parameter(description = "ID of the expense to update") @PathVariable Long expenseId,
+            @Parameter(description = "Updated split details") @RequestBody FlightCostDTO dto) {
+        return ResponseEntity.ok(expenseService.updateFlightCostSplits(expenseId, dto));
+    }
+    
+    @Operation(summary = "Get flight cost details", description = "Retrieve flight cost details including all splits")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Successfully retrieved flight cost"),
+            @ApiResponse(responseCode = "404", description = "Flight cost not found")
+    })
+    @GetMapping("/flight-costs/{expenseId}")
+    public ResponseEntity<FlightCostDTO> getFlightCost(
+            @Parameter(description = "ID of the expense to retrieve") @PathVariable Long expenseId) {
+        return ResponseEntity.ok(expenseService.getFlightCost(expenseId));
     }
 }

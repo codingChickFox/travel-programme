@@ -34,9 +34,19 @@ public class Expense {
     @Column(name = "expense_date")
     private LocalDate expenseDate;
     
+    @Column(name = "booking_reference")
+    private String bookingReference;
+    
+    @Column(name = "flight_company")
+    private String flightCompany;
+    
     @ManyToOne
     @JoinColumn(name = "travel_id", nullable = false)
     private Travel travel;
+    
+    @ManyToOne
+    @JoinColumn(name = "travel_group_id")
+    private TravelGroup travelGroup;
     
     @OneToMany(mappedBy = "expense", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ExpenseSplit> expenseSplits = new ArrayList<>();

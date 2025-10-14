@@ -30,6 +30,9 @@ public class ExpenseSplit {
     @Column(nullable = false)
     private BigDecimal amount;
     
+    @Column(name = "manual_override", nullable = false)
+    private Boolean manualOverride = false;
+    
     @Column(name = "created_at")
     private LocalDateTime createdAt;
     
