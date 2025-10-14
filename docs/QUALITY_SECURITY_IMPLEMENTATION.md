@@ -283,7 +283,7 @@ npm run test:e2e
 - [ ] Accessibility testing
 
 ### CI/CD
-- [ ] Integrate tests into GitHub Actions
+- [x] Integrate tests into GitHub Actions
 - [ ] Code coverage reporting (JaCoCo, Codecov)
 - [ ] Automated test reports
 - [ ] Performance benchmarking

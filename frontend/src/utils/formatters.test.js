@@ -7,8 +7,9 @@ import { formatCurrency, formatDate, formatTime, formatDateTime, formatNumber } 
 describe('Formatters', () => {
   describe('formatCurrency', () => {
     it('should format currency in Euros with pt-PT locale', () => {
-      expect(formatCurrency(100.50)).toBe('100,50 €');
-      expect(formatCurrency(1234.56)).toBe('1234,56 €');
+      // Intl.NumberFormat uses non-breaking space (U+00A0) before the euro symbol
+      expect(formatCurrency(100.50)).toMatch(/100,50\u00A0€/);
+      expect(formatCurrency(1234.56)).toMatch(/1234,56\u00A0€/);
     });
 
     it('should handle large numbers', () => {
