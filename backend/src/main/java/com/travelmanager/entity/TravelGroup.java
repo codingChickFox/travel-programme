@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "travel_groups")
@@ -22,6 +24,17 @@ public class TravelGroup {
     private String name;
     
     private String description;
+    
+    @ManyToMany(mappedBy = "groups", fetch = FetchType.LAZY)
+    private Set<Traveler> travelers = new HashSet<>();
+    
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "travel_travel_groups",
+        joinColumns = @JoinColumn(name = "travel_group_id"),
+        inverseJoinColumns = @JoinColumn(name = "travel_id")
+    )
+    private Set<Travel> travels = new HashSet<>();
     
     @Column(name = "created_at")
     private LocalDateTime createdAt;

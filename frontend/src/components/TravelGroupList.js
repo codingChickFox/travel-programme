@@ -24,19 +24,33 @@ import {
   CardContent,
   CardActions,
   Grid,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemSecondaryAction,
+  Chip,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
 } from '@mui/material';
 
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
-import { getTravelGroups, createTravelGroup, updateTravelGroup, deleteTravelGroup } from '../services/api';
+import PeopleIcon from '@mui/icons-material/People';
+import { getTravelGroups, createTravelGroup, updateTravelGroup, deleteTravelGroup, getTravelers, addTravelerToGroup, removeTravelerFromGroup } from '../services/api';
 
 function TravelGroupList() {
   const [groups, setGroups] = useState([]);
+  const [travelers, setTravelers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const [showTravelerModal, setShowTravelerModal] = useState(false);
   const [editingGroup, setEditingGroup] = useState(null);
+  const [managingGroup, setManagingGroup] = useState(null);
+  const [selectedTravelerId, setSelectedTravelerId] = useState('');
   const [formData, setFormData] = useState({
     name: '',
     description: ''
@@ -47,6 +61,7 @@ function TravelGroupList() {
 
   useEffect(() => {
     fetchGroups();
+    fetchTravelers();
   }, []);
 
   const fetchGroups = async () => {
@@ -60,6 +75,15 @@ function TravelGroupList() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchTravelers = async () => {
+    try {
+      const response = await getTravelers();
+      setTravelers(response.data);
+    } catch (err) {
+      console.error('Failed to fetch travelers', err);
     }
   };
 
@@ -104,6 +128,56 @@ function TravelGroupList() {
     setShowModal(false);
     setEditingGroup(null);
     setFormData({ name: '', description: '' });
+  };
+
+  const handleManageTravelers = (group) => {
+    setManagingGroup(group);
+    setShowTravelerModal(true);
+  };
+
+  const handleCloseTravelerModal = () => {
+    setShowTravelerModal(false);
+    setManagingGroup(null);
+    setSelectedTravelerId('');
+  };
+
+  const handleAddTraveler = async () => {
+    if (!selectedTravelerId || !managingGroup) return;
+    try {
+      await addTravelerToGroup(managingGroup.id, selectedTravelerId);
+      await fetchGroups();
+      await fetchTravelers();
+      setSelectedTravelerId('');
+      setError(null);
+    } catch (err) {
+      setError('Failed to add traveler to group. They may already be in this group.');
+      console.error(err);
+    }
+  };
+
+  const handleRemoveTraveler = async (travelerId) => {
+    if (!managingGroup) return;
+    if (window.confirm('Are you sure you want to remove this traveler from the group?')) {
+      try {
+        await removeTravelerFromGroup(managingGroup.id, travelerId);
+        await fetchGroups();
+        await fetchTravelers();
+        setError(null);
+      } catch (err) {
+        setError('Failed to remove traveler from group');
+        console.error(err);
+      }
+    }
+  };
+
+  const getGroupTravelers = (group) => {
+    if (!group.travelerIds || group.travelerIds.length === 0) return [];
+    return travelers.filter(t => group.travelerIds.includes(t.id));
+  };
+
+  const getAvailableTravelers = () => {
+    if (!managingGroup || !managingGroup.travelerIds) return travelers;
+    return travelers.filter(t => !managingGroup.travelerIds.includes(t.id));
   };
 
   if (loading) {
@@ -154,8 +228,29 @@ function TravelGroupList() {
                   <Typography variant="body2" color="text.secondary">
                     {group.description || 'No description'}
                   </Typography>
+                  <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                    <strong>Travelers:</strong>
+                  </Typography>
+                  {group.travelerIds && group.travelerIds.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
+                      {getGroupTravelers(group).map((traveler) => (
+                        <Chip 
+                          key={traveler.id} 
+                          label={`${traveler.firstName} ${traveler.lastName}`} 
+                          size="small" 
+                        />
+                      ))}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">
+                      None
+                    </Typography>
+                  )}
                 </CardContent>
                 <CardActions>
+                  <IconButton size="small" color="info" onClick={() => handleManageTravelers(group)}>
+                    <PeopleIcon />
+                  </IconButton>
                   <IconButton size="small" color="primary" onClick={() => handleEdit(group)}>
                     <EditIcon />
                   </IconButton>
@@ -175,6 +270,7 @@ function TravelGroupList() {
                 <TableCell>ID</TableCell>
                 <TableCell>Name</TableCell>
                 <TableCell>Description</TableCell>
+                <TableCell>Travelers</TableCell>
                 <TableCell align="right">Actions</TableCell>
               </TableRow>
             </TableHead>
@@ -184,7 +280,25 @@ function TravelGroupList() {
                   <TableCell>{group.id}</TableCell>
                   <TableCell>{group.name}</TableCell>
                   <TableCell>{group.description || 'N/A'}</TableCell>
+                  <TableCell>
+                    {group.travelerIds && group.travelerIds.length > 0 ? (
+                      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                        {getGroupTravelers(group).map((traveler) => (
+                          <Chip 
+                            key={traveler.id} 
+                            label={`${traveler.firstName} ${traveler.lastName}`} 
+                            size="small" 
+                          />
+                        ))}
+                      </Box>
+                    ) : (
+                      'None'
+                    )}
+                  </TableCell>
                   <TableCell align="right">
+                    <IconButton size="small" color="info" onClick={() => handleManageTravelers(group)}>
+                      <PeopleIcon />
+                    </IconButton>
                     <IconButton size="small" color="primary" onClick={() => handleEdit(group)}>
                       <EditIcon />
                     </IconButton>
@@ -233,6 +347,71 @@ function TravelGroupList() {
             </Button>
           </DialogActions>
         </form>
+      </Dialog>
+
+      <Dialog open={showTravelerModal} onClose={handleCloseTravelerModal} maxWidth="md" fullWidth>
+        <DialogTitle>
+          Manage Travelers - {managingGroup?.name}
+        </DialogTitle>
+        <DialogContent>
+          <Box sx={{ mb: 3, mt: 2 }}>
+            <Typography variant="h6" gutterBottom>
+              Add Traveler to Group
+            </Typography>
+            <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
+              <FormControl fullWidth>
+                <InputLabel>Select Traveler</InputLabel>
+                <Select
+                  value={selectedTravelerId}
+                  onChange={(e) => setSelectedTravelerId(e.target.value)}
+                  label="Select Traveler"
+                >
+                  {getAvailableTravelers().map((traveler) => (
+                    <MenuItem key={traveler.id} value={traveler.id}>
+                      {traveler.firstName} {traveler.lastName} - {traveler.email}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+              <Button 
+                variant="contained" 
+                color="primary"
+                onClick={handleAddTraveler}
+                disabled={!selectedTravelerId}
+              >
+                Add
+              </Button>
+            </Box>
+          </Box>
+
+          <Typography variant="h6" gutterBottom>
+            Current Travelers ({managingGroup?.travelerIds?.length || 0})
+          </Typography>
+          {managingGroup && managingGroup.travelerIds && managingGroup.travelerIds.length > 0 ? (
+            <List>
+              {getGroupTravelers(managingGroup).map((traveler) => (
+                <ListItem key={traveler.id}>
+                  <ListItemText
+                    primary={`${traveler.firstName} ${traveler.lastName}`}
+                    secondary={traveler.email}
+                  />
+                  <ListItemSecondaryAction>
+                    <IconButton edge="end" color="error" onClick={() => handleRemoveTraveler(traveler.id)}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </ListItemSecondaryAction>
+                </ListItem>
+              ))}
+            </List>
+          ) : (
+            <Typography variant="body2" color="text.secondary">
+              No travelers in this group yet.
+            </Typography>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={handleCloseTravelerModal}>Close</Button>
+        </DialogActions>
       </Dialog>
     </Box>
   );

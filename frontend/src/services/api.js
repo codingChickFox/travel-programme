@@ -15,10 +15,13 @@ export const getTravelGroup = (id) => api.get(`/travel-groups/${id}`);
 export const createTravelGroup = (data) => api.post('/travel-groups', data);
 export const updateTravelGroup = (id, data) => api.put(`/travel-groups/${id}`, data);
 export const deleteTravelGroup = (id) => api.delete(`/travel-groups/${id}`);
+export const addTravelerToGroup = (groupId, travelerId) => api.post(`/travel-groups/${groupId}/travelers/${travelerId}`);
+export const removeTravelerFromGroup = (groupId, travelerId) => api.delete(`/travel-groups/${groupId}/travelers/${travelerId}`);
 
 // Travels
 export const getTravels = (groupId) => api.get('/travels', { params: { groupId } });
 export const getTravel = (id) => api.get(`/travels/${id}`);
+export const getTravelDetail = (id) => api.get(`/travels/${id}/detail`);
 export const createTravel = (data) => api.post('/travels', data);
 export const updateTravel = (id, data) => api.put(`/travels/${id}`, data);
 export const deleteTravel = (id) => api.delete(`/travels/${id}`);

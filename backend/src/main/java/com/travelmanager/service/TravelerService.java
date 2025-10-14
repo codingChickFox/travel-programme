@@ -2,10 +2,12 @@ package com.travelmanager.service;
 
 import com.travelmanager.dto.TravelerDTO;
 import com.travelmanager.entity.Travel;
+import com.travelmanager.entity.TravelGroup;
 import com.travelmanager.entity.Traveler;
 import com.travelmanager.entity.User;
 import com.travelmanager.exception.ResourceNotFoundException;
 import com.travelmanager.mapper.TravelerMapper;
+import com.travelmanager.repository.TravelGroupRepository;
 import com.travelmanager.repository.TravelRepository;
 import com.travelmanager.repository.TravelerRepository;
 import com.travelmanager.repository.UserRepository;
@@ -15,7 +17,9 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,6 +29,7 @@ public class TravelerService {
     private final TravelerRepository travelerRepository;
     private final TravelRepository travelRepository;
     private final UserRepository userRepository;
+    private final TravelGroupRepository travelGroupRepository;
     private final AuthorizationService authorizationService;
     private final UserService userService;
     private final TravelerMapper travelerMapper;
@@ -78,17 +83,31 @@ public class TravelerService {
     
     @Transactional
     public TravelerDTO createTraveler(TravelerDTO dto) {
-        Travel travel = travelRepository.findById(dto.getTravelId())
-                .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
-        
         Traveler traveler = travelerMapper.toEntity(dto);
-        traveler.setTravel(travel);
+        
+        // Set travel if provided
+        if (dto.getTravelId() != null) {
+            Travel travel = travelRepository.findById(dto.getTravelId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Travel not found"));
+            traveler.setTravel(travel);
+        }
         
         // Link traveler to user if userId is provided
         if (dto.getUserId() != null) {
             User user = userRepository.findById(dto.getUserId())
                     .orElseThrow(() -> new ResourceNotFoundException("User not found"));
             traveler.setUser(user);
+        }
+        
+        // Add traveler to groups if provided
+        if (dto.getGroupIds() != null && !dto.getGroupIds().isEmpty()) {
+            Set<TravelGroup> groups = new HashSet<>();
+            for (Long groupId : dto.getGroupIds()) {
+                TravelGroup group = travelGroupRepository.findById(groupId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Travel group not found: " + groupId));
+                groups.add(group);
+            }
+            traveler.setGroups(groups);
         }
         
         return travelerMapper.toDto(travelerRepository.save(traveler));
@@ -108,6 +127,19 @@ public class TravelerService {
         traveler.setPassportExpiry(dto.getPassportExpiry());
         traveler.setIdCardNumber(dto.getIdCardNumber());
         traveler.setIdCardExpiry(dto.getIdCardExpiry());
+        traveler.setDrivingLicenseNumber(dto.getDrivingLicenseNumber());
+        traveler.setDrivingLicenseExpiry(dto.getDrivingLicenseExpiry());
+        
+        // Update groups if provided
+        if (dto.getGroupIds() != null) {
+            Set<TravelGroup> groups = new HashSet<>();
+            for (Long groupId : dto.getGroupIds()) {
+                TravelGroup group = travelGroupRepository.findById(groupId)
+                        .orElseThrow(() -> new ResourceNotFoundException("Travel group not found: " + groupId));
+                groups.add(group);
+            }
+            traveler.setGroups(groups);
+        }
         
         return travelerMapper.toDto(travelerRepository.save(traveler));
     }
@@ -138,8 +170,11 @@ public class TravelerService {
                 null, // passportExpiry hidden
                 null, // idCardNumber hidden
                 null, // idCardExpiry hidden
-                traveler.getTravel().getId(),
-                null  // userId hidden
+                null, // drivingLicenseNumber hidden
+                null, // drivingLicenseExpiry hidden
+                traveler.getTravel() != null ? traveler.getTravel().getId() : null,
+                null, // userId hidden
+                null  // groupIds hidden
         );
     }
 }

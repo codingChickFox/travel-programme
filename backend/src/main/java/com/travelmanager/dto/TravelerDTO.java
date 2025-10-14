@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Data
 @NoArgsConstructor
@@ -20,6 +21,9 @@ public class TravelerDTO {
     private LocalDate passportExpiry;
     private String idCardNumber;
     private LocalDate idCardExpiry;
+    private String drivingLicenseNumber;
+    private LocalDate drivingLicenseExpiry;
     private Long travelId;
     private Long userId;
+    private Set<Long> groupIds;
 }
