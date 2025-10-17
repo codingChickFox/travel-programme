@@ -12,6 +12,7 @@ A comprehensive travel management application built with Java Spring Boot and Re
 - **Authentication**: Keycloak integration ready with Google authentication support (configurable)
 - **🔒 Data Encryption**: Personal data (email, phone, passport, ID card) encrypted at rest using AES-256 (see [docs/ENCRYPTION.md](docs/ENCRYPTION.md))
 - **🔐 Role-Based Access Control**: Admin and User roles with fine-grained permissions (see [docs/ROLES_AND_ACCESS.md](docs/ROLES_AND_ACCESS.md))
+- **🐋 Docker Deployment**: Automated Docker image builds on merge to main branch with configurable settings (see [docs/BUILD_PIPELINE.md](docs/BUILD_PIPELINE.md))
 
 ## Technology Stack
 
@@ -175,6 +176,7 @@ Comprehensive documentation is available in the [`docs/`](docs/) folder:
 - **[Backend Tests](backend/TEST_DOCUMENTATION.md)** - Backend testing documentation (unit, integration, E2E)
 - **[Frontend Tests](frontend/CYPRESS_TESTING.md)** - Cypress E2E testing documentation
 - **[CI/CD Pipeline](docs/CI_CD_PIPELINE.md)** - GitHub Actions pipeline for PR validation
+- **[Build Pipeline](docs/BUILD_PIPELINE.md)** - Docker image building and deployment
 
 ## Development
 
@@ -267,20 +269,45 @@ See [Cypress Testing Documentation](frontend/CYPRESS_TESTING.md) for detailed in
 
 ## Building for Production
 
-### Backend
+### Standard Build
+
+#### Backend
 ```bash
 cd backend
 ./mvnw clean package
 java -jar target/travel-manager-backend-1.0.0-SNAPSHOT.jar
 ```
 
-### Frontend
+#### Frontend
 ```bash
 cd frontend
 npm run build
 ```
 
 The production build will be in the `frontend/build` directory.
+
+### Docker Build
+
+Docker images are automatically built when code is merged to the main branch via GitHub Actions. See [Build Pipeline Documentation](docs/BUILD_PIPELINE.md) for details.
+
+#### Build Locally
+
+```bash
+# Build backend image
+docker build -t travel-manager-backend:latest ./backend
+
+# Build frontend image
+docker build -t travel-manager-frontend:latest ./frontend
+```
+
+#### Run with Docker Compose
+
+```bash
+# Using production compose file
+docker compose -f docker-compose.prod.yml up -d
+```
+
+**Configuration**: Set environment variables in a `.env` file. See `.env.example` files in backend and frontend directories for available options.
 
 ## Security
 

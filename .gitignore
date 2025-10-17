@@ -5,11 +5,14 @@ backend/.idea/
 backend/.mvn/
 backend/mvnw
 backend/mvnw.cmd
+backend/.env
+backend/.env.local
 
 # Frontend (React/Node)
 frontend/node_modules/
 frontend/build/
 frontend/dist/
+frontend/.env
 frontend/.env.local
 frontend/.env.development.local
 frontend/.env.test.local
@@ -40,3 +43,7 @@ frontend/cypress/downloads/
 # Temporary files
 tmp/
 temp/
+
+# Docker
+*.tar.gz
+*-image.tar.gz

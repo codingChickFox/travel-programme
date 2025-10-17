@@ -2,11 +2,24 @@
 
 ## Overview
 
-This document describes the GitHub Actions CI/CD pipeline that validates pull requests and pushes to the main branch by building and testing both the backend and frontend applications.
+This document describes the GitHub Actions CI/CD pipelines for the Travel Manager application:
 
-## Pipeline Location
+1. **PR Validation Pipeline** - Validates pull requests by building and testing code
+2. **Build Pipeline** - Creates Docker images when code is merged to main
+
+## Pipelines
+
+### PR Validation Pipeline
 
 **File**: `.github/workflows/pr-validation.yml`
+
+This pipeline validates pull requests and pushes to the main branch by building and testing both the backend and frontend applications.
+
+### Build Pipeline
+
+**File**: `.github/workflows/build-docker-images.yml`
+
+This pipeline builds Docker images for deployment. See [BUILD_PIPELINE.md](BUILD_PIPELINE.md) for detailed documentation.
 
 ## Trigger Events
 
@@ -140,8 +153,8 @@ Potential improvements for the pipeline:
 
 ### Build Optimization
 - [ ] Use build matrix for testing multiple Java/Node versions
-- [ ] Add Docker image building and publishing
-- [ ] Add artifact uploading for build outputs
+- [x] Add Docker image building and publishing - See [BUILD_PIPELINE.md](BUILD_PIPELINE.md)
+- [x] Add artifact uploading for build outputs - See [BUILD_PIPELINE.md](BUILD_PIPELINE.md)
 
 ### Deployment
 - [ ] Add deployment steps for staging environment
@@ -150,6 +163,7 @@ Potential improvements for the pipeline:
 
 ## Related Documentation
 
+- [Build Pipeline Documentation](BUILD_PIPELINE.md) - Docker image building and deployment
 - [Backend Test Documentation](../backend/TEST_DOCUMENTATION.md)
 - [Frontend Cypress Testing](../frontend/CYPRESS_TESTING.md)
 - [Quality and Security Implementation](QUALITY_SECURITY_IMPLEMENTATION.md)

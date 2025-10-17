@@ -1,0 +1,117 @@
+name: Build Docker Images
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-backend:
+    name: Build Backend Docker Image
+    runs-on: ubuntu-latest
+    # Only run on merged PRs or direct pushes (not on PR creation)
+    if: github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build backend Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: false
+          tags: travel-manager-backend:${{ github.sha }},travel-manager-backend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            BUILDTIME=${{ github.event.head_commit.timestamp }}
+            VERSION=${{ github.sha }}
+      
+      - name: Save backend image
+        run: |
+          docker save travel-manager-backend:latest | gzip > backend-image.tar.gz
+      
+      - name: Upload backend image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-docker-image
+          path: backend-image.tar.gz
+          retention-days: 7
+
+  build-frontend:
+    name: Build Frontend Docker Image
+    runs-on: ubuntu-latest
+    # Only run on merged PRs or direct pushes (not on PR creation)
+    if: github.event_name == 'push'
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      
+      - name: Build frontend Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: false
+          tags: travel-manager-frontend:${{ github.sha }},travel-manager-frontend:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+          build-args: |
+            BUILDTIME=${{ github.event.head_commit.timestamp }}
+            VERSION=${{ github.sha }}
+      
+      - name: Save frontend image
+        run: |
+          docker save travel-manager-frontend:latest | gzip > frontend-image.tar.gz
+      
+      - name: Upload frontend image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-docker-image
+          path: frontend-image.tar.gz
+          retention-days: 7
+
+  build-summary:
+    name: Build Summary
+    runs-on: ubuntu-latest
+    needs: [build-backend, build-frontend]
+    if: github.event_name == 'push'
+    
+    steps:
+      - name: Summary
+        run: |
+          echo "## Docker Images Built Successfully! 🎉" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Images" >> $GITHUB_STEP_SUMMARY
+          echo "- **Backend**: travel-manager-backend:${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "- **Frontend**: travel-manager-frontend:${{ github.sha }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Download Images" >> $GITHUB_STEP_SUMMARY
+          echo "The Docker images are available as workflow artifacts for 7 days." >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Configuration" >> $GITHUB_STEP_SUMMARY
+          echo "#### Backend Environment Variables" >> $GITHUB_STEP_SUMMARY
+          echo "- \`SPRING_DATASOURCE_URL\` - Database connection URL" >> $GITHUB_STEP_SUMMARY
+          echo "- \`SPRING_DATASOURCE_USERNAME\` - Database username" >> $GITHUB_STEP_SUMMARY
+          echo "- \`SPRING_DATASOURCE_PASSWORD\` - Database password" >> $GITHUB_STEP_SUMMARY
+          echo "- \`SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI\` - Keycloak issuer URI" >> $GITHUB_STEP_SUMMARY
+          echo "- \`SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI\` - Keycloak JWK set URI" >> $GITHUB_STEP_SUMMARY
+          echo "- \`ENCRYPTION_SECRET_KEY\` - Encryption key for sensitive data" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "#### Frontend Environment Variables" >> $GITHUB_STEP_SUMMARY
+          echo "- \`REACT_APP_API_URL\` - Backend API URL (default: http://localhost:8081/api)" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "### Note" >> $GITHUB_STEP_SUMMARY
+          echo "Images are not pushed to a container registry. To use them:" >> $GITHUB_STEP_SUMMARY
+          echo "1. Download the artifacts" >> $GITHUB_STEP_SUMMARY
+          echo "2. Load them with \`docker load < image.tar.gz\`" >> $GITHUB_STEP_SUMMARY
+          echo "3. Or set up a container registry and update this workflow to push images" >> $GITHUB_STEP_SUMMARY
