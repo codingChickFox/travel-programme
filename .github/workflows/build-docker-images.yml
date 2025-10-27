@@ -37,7 +37,7 @@ jobs:
           docker save travel-manager-backend:latest | gzip > backend-image.tar.gz
       
       - name: Upload backend image artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: backend-docker-image
           path: backend-image.tar.gz
@@ -74,7 +74,7 @@ jobs:
           docker save travel-manager-frontend:latest | gzip > frontend-image.tar.gz
       
       - name: Upload frontend image artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: frontend-docker-image
           path: frontend-image.tar.gz
