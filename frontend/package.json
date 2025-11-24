@@ -42,7 +42,7 @@
     ]
   },
   "devDependencies": {
-    "cypress": "^15.4.0"
+    "cypress": "^15.7.0"
   },
   "overrides": {
     "nth-check": "^2.1.1",
